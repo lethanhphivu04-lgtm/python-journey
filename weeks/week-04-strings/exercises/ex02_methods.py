@@ -8,26 +8,42 @@ Mục tiêu: Dùng thành thạo các string methods
 # Chuẩn hóa email: xóa khoảng trắng, chuyển thường
 # In kết quả: "user@example.com"
 email = "  User@Example.COM  "
-
+print(email.strip().lower())
 
 # TODO 2: Cho sentence = "hello world python programming"
 # a) Chuyển thành Title Case: "Hello World Python Programming"
 # b) Đếm số lần chữ "o" xuất hiện
 # c) Thay "python" thành "PYTHON"
 sentence = "hello world python programming"
-
+print(sentence.title())
+print(sentence.count("o"))
+print(sentence.replace("python", "PYTHON"))
 
 # TODO 3: Nhập họ tên đầy đủ, tách ra họ và tên
 # Ví dụ: "Nguyễn Văn An" → Họ: "Nguyễn", Tên: "An"
 # Gợi ý: dùng split() và indexing
-
+full_name = input("Nhập họ tên đầy đủ: ").strip().split()
+if full_name:
+    print(f"Họ: {full_name[0]}, Tên: {full_name[-1]}")
 
 # TODO 4: Kiểm tra tên file hợp lệ
 # Nhập tên file, kiểm tra có kết thúc bằng .py, .txt, hoặc .csv không
 # Gợi ý: dùng endswith()
-
+filename = input("Nhập tên file: ").strip()
+print(filename.endswith((".py", ".txt", ".csv")))
 
 # TODO 5 (Thử thách): Mã hóa Caesar
 # Nhập chuỗi và số bước dịch (shift)
 # Dịch mỗi ký tự đi shift bước trong bảng chữ cái
 # "abc" với shift=3 → "def"
+plain = input("Nhập chuỗi cần mã hóa: ")
+shift = int(input("Nhập số bước dịch: "))
+encrypted = []
+for ch in plain:
+    if "a" <= ch <= "z":
+        encrypted.append(chr((ord(ch) - ord("a") + shift) % 26 + ord("a")))
+    elif "A" <= ch <= "Z":
+        encrypted.append(chr((ord(ch) - ord("A") + shift) % 26 + ord("A")))
+    else:
+        encrypted.append(ch)
+print("".join(encrypted))

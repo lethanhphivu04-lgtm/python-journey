@@ -3,20 +3,32 @@
 
 def diem_trung_binh(student: dict[str, object]) -> float:
     """Tính trung bình list scores trong một student model."""
-    # TODO: lấy scores, tính average và xử lý list rỗng.
-    return 0.0
+    scores = student.get("scores", [])
+    if not scores:
+        return 0.0
+    return sum(scores) / len(scores)  # type: ignore[arg-type]
 
 
 def hoc_sinh_tot_nhat(classroom: dict[str, dict[str, object]]) -> str:
     """Trả tên learner có điểm trung bình cao nhất."""
-    # TODO: duyệt items() và tái sử dụng diem_trung_binh().
-    return ""
+    if not classroom:
+        return ""
+    best_name = ""
+    best_avg = -1.0
+    for name, student in classroom.items():
+        avg = diem_trung_binh(student)
+        if avg > best_avg:
+            best_avg = avg
+            best_name = name
+    return best_name
 
 
 def tong_gia_tri_kho(products: dict[str, dict[str, object]]) -> float:
     """Tính tổng price nhân quantity của mọi product."""
-    # TODO: đọc từng product từ values().
-    return 0.0
+    total = 0.0
+    for product in products.values():
+        total += float(product.get("price", 0)) * int(product.get("quantity", 0))  # type: ignore[arg-type]
+    return total
 
 
 def main() -> None:

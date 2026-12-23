@@ -24,8 +24,11 @@ Self-check command:
 
 def choose_action(state: str) -> str:
     """Return a deterministic teaching action for ``state``."""
-    # TODO: danger -> defend, opportunity -> advance, còn lại -> wait.
-    raise NotImplementedError("Hoàn thành hàm choose_action")
+    if state == "danger":
+        return "defend"
+    if state == "opportunity":
+        return "advance"
+    return "wait"
 
 
 if __name__ == "__main__":

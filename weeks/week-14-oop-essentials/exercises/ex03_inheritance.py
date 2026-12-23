@@ -3,14 +3,12 @@
 
 class Animal:
     def __init__(self, name: str) -> None:
-        # TODO: lưu tên đối tượng.
-        raise NotImplementedError("TODO: lưu tên động vật")
+        self.name = name
 
 
 class Dog(Animal):
     def speak(self) -> str:
-        # TODO: dùng self.name được kế thừa; trả "Milo: woof".
-        raise NotImplementedError("TODO: tiếng sủa")
+        return f"{self.name}: woof"
 
 
 # Câu hỏi tự luận: vì sao Dog 'là một' Animal?

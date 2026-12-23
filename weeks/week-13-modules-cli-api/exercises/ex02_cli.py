@@ -5,14 +5,14 @@ import argparse
 
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description="Bộ đếm lượt học")
-    # TODO: thêm --turn, type=int, required=True.
+    result.add_argument("--turn", type=int, required=True, help="Số lượt hiện tại")
     return result
 
 
 def main() -> None:
-    """TODO: parse và in ra số lượt; thử input thiếu và không phải số."""
+    """Parse và in ra số lượt."""
     args = parser().parse_args()
-    print("TODO 02: arguments =", args)
+    print(f"Số lượt: {args.turn}")
 
 
 if __name__ == "__main__":

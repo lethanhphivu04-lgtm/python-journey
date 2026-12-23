@@ -26,20 +26,23 @@ Self-check command:
 
 def them_ghi_chu(danh_sach: list[str], noi_dung: str) -> bool:
     """Thêm ghi chú hợp lệ và báo thao tác có thành công hay không."""
-    # TODO: Bỏ khoảng trắng hai đầu, từ chối nội dung rỗng, rồi append.
-    raise NotImplementedError("Hoàn thành hàm them_ghi_chu")
+    cleaned = noi_dung.strip()
+    if not cleaned:
+        return False
+    danh_sach.append(cleaned)
+    return True
 
 
 def tim_ghi_chu(danh_sach: list[str], tu_khoa: str) -> list[str]:
     """Trả về các ghi chú chứa từ khóa, không phân biệt hoa thường."""
-    # TODO: Tạo một result local rồi return result.
-    raise NotImplementedError("Hoàn thành hàm tim_ghi_chu")
+    keyword = tu_khoa.lower()
+    result = [note for note in danh_sach if keyword in note.lower()]
+    return result
 
 
 def dem_ghi_chu(danh_sach: list[str]) -> int:
     """Trả về số ghi chú trong list được truyền vào."""
-    # TODO: Không đọc một biến global.
-    raise NotImplementedError("Hoàn thành hàm dem_ghi_chu")
+    return len(danh_sach)
 
 
 if __name__ == "__main__":
