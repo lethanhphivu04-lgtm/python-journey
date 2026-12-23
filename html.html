@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Journey — Sổ tay thực hành</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    /* Biến màu theo phong cách sổ tay giấy be */
+    :root {
+      --bg-page: #f6f0e6;
+      --bg-surface: #fbf8f2;
+      --bg-muted: #efe5d5;
+      --border: #e2d5c1;
+      --ink: #3a302b;
+      --ink-soft: #7d6e63;
+      --accent: #c4748b;
+      --accent-hover: #9d4f68;
+      --accent-soft: #f4e2e6;
+      --code-bg: #3a302b;
+      --code-ink: #f3e9de;
+      --code-muted: #b8a99a;
+
+      --font-serif: "Lora", "Cambria", "Noto Serif", "Times New Roman", serif;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius: 10px;
+      --radius-sm: 6px;
+      --sidebar-w: 256px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Viền focus rõ khi điều hướng bằng bàn phím */
+    :focus-visible {
+      outline: 2px solid var(--accent-hover);
+      outline-offset: 2px;
+    }
+
+    /* Bố cục chính: mục lục trái cố định + nội dung phải */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Thanh mục lục bên trái */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      padding: 0 4px;
+    }
+
+    .brand em {
+      color: var(--accent);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 9px 12px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      transition: border-color 0.15s ease;
+    }
+
+    .search-box::placeholder {
+      color: var(--ink-soft);
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .nav-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .nav-group-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      padding: 0 8px;
+      margin: 0 0 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .nav-item.is-active {
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+      font-weight: 500;
+    }
+
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+      flex-shrink: 0;
+      width: 20px;
+    }
+
+    .nav-item.is-active .nav-num {
+      color: var(--accent-hover);
+    }
+
+    .nav-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-empty {
+      font-size: 13px;
+      color: var(--ink-soft);
+      padding: 6px 8px;
+    }
+
+    /* Khu vực nội dung bên phải */
+    .main {
+      padding: 28px 48px 56px;
+      max-width: 1060px;
+      width: 100%;
+    }
+
+    /* 1. Thanh trên: breadcrumb + nút chuyển tuần */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+
+    .breadcrumb {
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .breadcrumb strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .week-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background-color: var(--bg-muted);
+      color: var(--ink);
+    }
+
+    .pill-btn.is-active {
+      background-color: var(--ink);
+      color: var(--code-ink);
+    }
+
+    /* 2. Tiêu đề tuần & mô tả */
+    .week-header {
+      margin-bottom: 20px;
+    }
+
+    .week-title {
+      font-family: var(--font-serif);
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .week-desc {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 16px;
+      max-width: 62ch;
+    }
+
+    /* 3. Thanh tiến độ mảnh */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 22px 0 30px;
+      flex-wrap: wrap;
+    }
+
+    .progress-text {
+      font-size: 14px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      flex: 1 1 200px;
+      max-width: 300px;
+      height: 5px;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 4. Hàng tab bước */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      padding: 10px 2px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.is-active {
+      color: var(--ink);
+    }
+
+    .tab-btn.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-color: var(--accent);
+    }
+
+    /* 5. Nội dung tab */
+    .step-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .step-desc {
+      margin: 0 0 24px;
+      color: var(--ink-soft);
+      max-width: 65ch;
+    }
+
+    /* Thẻ hướng dẫn */
+    .guide-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 680px;
+    }
+
+    .guide-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+    }
+
+    .guide-card h3 {
+      margin: 0 0 4px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .guide-card p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    /* Lưới chia đôi cho ô code (55%) và khung kết quả (45%) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .pane-editor {
+      background-color: var(--code-bg);
+      border-color: var(--code-bg);
+    }
+
+    .pane-output {
+      background-color: var(--bg-muted);
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pane-output .pane-header {
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-soft);
+    }
+
+    .pane-label {
+      color: var(--code-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .pane-output .pane-label {
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-tag {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--code-muted);
+      font-weight: 500;
+    }
+
+    .status-tag.is-done {
+      background-color: var(--accent);
+      color: var(--bg-surface);
+    }
+
+    .code-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 310px;
+      padding: 16px;
+      border: 0;
+      resize: vertical;
+      background-color: var(--code-bg);
+      color: var(--code-ink);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      tab-size: 4;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .code-textarea:focus {
+      outline: none;
+    }
+
+    .pane-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--bg-surface);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-ghost-dark {
+      background: transparent;
+      color: var(--code-ink);
+      border-color: rgba(243, 233, 222, 0.25);
+    }
+
+    .btn-ghost-dark:hover {
+      background-color: rgba(243, 233, 222, 0.12);
+    }
+
+    .shortcut-hint {
+      font-size: 12px;
+      color: var(--code-muted);
+    }
+
+    .output-body {
+      flex: 1;
+      padding: 16px;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-y: auto;
+      min-height: 280px;
+    }
+
+    .output-body.is-placeholder {
+      font-family: var(--font-sans);
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+
+    .output-body.is-error {
+      color: #8f344b;
+    }
+
+    .engine-note {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    /* Khối ghi chú gợi ý thử nghiệm dưới cùng bài */
+    .note-box {
+      margin-top: 20px;
+      padding: 14px 18px;
+      background-color: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .note-box strong {
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    /* Responsive dưới 900px: mục lục lên đầu, 2 khối code/kết quả xếp dọc */
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        padding: 18px 20px;
+      }
+
+      .nav-groups {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 16px;
+        padding-bottom: 6px;
+      }
+
+      .nav-group {
+        min-width: 170px;
+      }
+
+      .main {
+        padding: 24px 20px 48px;
+      }
+
+      .week-title {
+        font-size: 32px;
+      }
+
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .code-textarea {
+        min-height: 240px;
+      }
+
+      .output-body {
+        min-height: 160px;
+      }
+    }
+
+    /* ===== Lời chào nhỏ trong thanh mục lục ===== */
+    .user-greeting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .user-greeting strong {
+      color: var(--ink);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .edit-name-btn {
+      border: 0;
+      background: transparent;
+      color: var(--accent-hover);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+      flex-shrink: 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .edit-name-btn:hover {
+      color: var(--ink);
+    }
+
+    /* ===== Hiệu ứng chuyển nhẹ nhàng khi tương tác ===== */
+    @keyframes fadeLift {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes overlayFadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes modalRiseIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-panel {
+      animation: fadeLift 0.28s ease both;
+    }
+
+    .btn:active,
+    .pill-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* ===== Hộp thoại chào mừng lần đầu truy cập ===== */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(58, 48, 43, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: overlayFadeIn 0.28s ease both;
+      transition: opacity 0.24s ease;
+    }
+
+    .welcome-overlay.is-hidden {
+      display: none;
+    }
+
+    .welcome-overlay.is-closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 30px 28px 24px;
+      animation: modalRiseIn 0.34s ease both;
+    }
+
+    .welcome-brand {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1.25;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .welcome-brand em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .welcome-text {
+      margin: 0 0 20px;
+      font-size: 15px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .welcome-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .welcome-input {
+      width: 100%;
+      padding: 11px 14px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--ink);
+      transition: border-color 0.15s ease;
+    }
+
+    .welcome-input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .welcome-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .welcome-skip {
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+
+    .welcome-skip:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    /* ===== Easter egg: nhập tên "Tj" ===== */
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .welcome-card.is-shaking {
+      animation: cardShake 0.36s ease;
+    }
+
+    .welcome-error {
+      margin: 0;
+      font-size: 13.5px;
+      color: #8f344b;
+      background-color: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .welcome-error[hidden] {
+      display: none;
+    }
+
+    .welcome-secret {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeLift 0.32s ease both;
+    }
+
+    .welcome-secret[hidden] {
+      display: none;
+    }
+
+    .secret-ascii {
+      margin: 0;
+      padding: 12px 14px;
+      background-color: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .secret-note {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .secret-note strong {
+      color: var(--accent-hover);
+    }
+
+    /* Tôn trọng cài đặt giảm chuyển động của hệ điều hành */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hộp thoại chào mừng lần đầu truy cập -->
+  <div id="welcomeOverlay" class="welcome-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeHeading">
+    <div class="welcome-card">
+      <h2 id="welcomeHeading" class="welcome-brand">Chào mừng đến với Python <em>Journey</em></h2>
+      <p class="welcome-text">
+        Nhập tên của bạn để mở cuốn sổ tay học tập. Tên sẽ được lưu ngay trên trình duyệt này.
+      </p>
+      <form id="welcomeForm" class="welcome-form">
+        <input
+          id="welcomeNameInput"
+          class="welcome-input"
+          type="text"
+          maxlength="40"
+          placeholder="Ví dụ: Minh, Lan, Vũ..."
+          autocomplete="name"
+          aria-label="Tên của bạn"
+        />
+        <p id="welcomeError" class="welcome-error" role="alert" hidden></p>
+        <div class="welcome-actions">
+          <button type="button" id="welcomeSkipBtn" class="welcome-skip">Bỏ qua</button>
+          <button type="submit" class="btn btn-primary">Bắt đầu học</button>
+        </div>
+      </form>
+      <div id="welcomeSecret" class="welcome-secret" hidden>
+        <pre class="secret-ascii">  _______   _
+ |__   __| (_)
+    | |     _
+    | |    | |
+    | |    | |
+    |_|   _/ |
+         |__/</pre>
+        <p class="secret-note">
+          Được rồi, bạn kiên trì tới lần thứ 4 luôn!
+          Huy hiệu bí mật đã được mở khóa cho <strong>Tj</strong>.
+          Chúc bạn một hành trình học Python thật vui.
+        </p>
+        <button type="button" id="welcomeSecretBtn" class="btn btn-primary">Vào sổ tay thôi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Thanh mục lục cố định bên trái -->
+    <aside class="sidebar" aria-label="Mục lục 15 tuần">
+      <div class="brand">Python <em>Journey</em></div>
+      <div id="userGreeting" class="user-greeting" hidden>
+        <span id="greetingText">Chào bạn</span>
+        <button type="button" id="editNameBtn" class="edit-name-btn">Đổi tên</button>
+      </div>
+      <input
+        id="searchInput"
+        class="search-box"
+        type="search"
+        placeholder="Tìm tuần 01–15..."
+        aria-label="Tìm kiếm tuần học"
+      />
+      <nav id="navGroups" class="nav-groups" aria-label="Danh sách tuần học"></nav>
+    </aside>
+
+    <!-- Nội dung chính bên phải -->
+    <main class="main">
+      <!-- 1. Thanh trên -->
+      <header class="topbar">
+        <div class="breadcrumb" id="breadcrumb">Python Journey / <strong>Tuần 02</strong></div>
+        <div class="week-pills" id="weekPills" role="group" aria-label="Chuyển nhanh tuần"></div>
+      </header>
+
+      <!-- 2. Tiêu đề tuần & mô tả -->
+      <section class="week-header">
+        <h1 class="week-title" id="weekTitle">Biến và kiểu dữ liệu</h1>
+        <p class="week-desc" id="weekDesc"></p>
+      </section>
+
+      <!-- 3. Thanh tiến độ mảnh -->
+      <div class="progress-row" aria-live="polite">
+        <span class="progress-text" id="progressText">Đã xong 0 trên 0 bài</span>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- 4. Hàng tab bước -->
+      <div class="tabs" id="tabRow" role="tablist" aria-label="Các bước học trong tuần"></div>
+
+      <!-- 5. Nội dung tab đang chọn -->
+      <section id="tabPanel" role="tabpanel"></section>
+    </main>
+  </div>
+
+  <script>
+    // ===== DỮ LIỆU 15 TUẦN (trích từ repo python-journey) =====
+    const WEEKS = [
+  {
+    "id": "w01",
+    "num": "01",
+    "group": "Nền tảng",
+    "shortTitle": "Tuần 01",
+    "title": "Làm quen với Python",
+    "desc": "Cài đặt môi trường và viết chương trình in ra màn hình đầu tiên.",
+    "intro": "Mỗi bài có một ô soạn code và một khung kết quả. Bắt đầu từ lệnh print() cơ bản và phép tính đầu tiên.",
+    "dir": "week-01-hello-python",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Hello",
+        "title": "Bài 01 · In lời chào và hình khối",
+        "desc": "Làm quen với hàm print() để xuất văn bản và hình chữ nhật bằng dấu *.",
+        "note": "Thử thay đổi tên hoặc ký tự * thành # rồi nhấn Ctrl + Enter để xem kết quả thay đổi.",
+        "fallback": "Hello, World!\nVu\nTôi thích ăn phở\nTôi thích nghe nhạc\nTôi thích code Python\n*****\n*   *\n*   *\n*****\nV   V  U   U\nV   V  U   U\nV   V  U   U\n V V   U   U\n  V     UUU ",
+        "starter": "\"\"\"\nBài tập 01: Hello Python! 🐍\n================================\nMục tiêu: Làm quen với hàm print()\n\nHãy hoàn thành các TODO bên dưới.\nChạy file này bằng: python ex01_hello.py\n\"\"\"\n\n# TODO 1: In ra dòng chữ \"Hello, World!\"\n# Viết code ở đây:\nprint(\"Hello, World!\")\n\n# TODO 2: In ra tên của bạn trên một dòng riêng\n# Viết code ở đây:\nprint(\"Vu\")\n\n# TODO 3: In ra 3 điều bạn thích, mỗi điều trên một dòng\n# Ví dụ:\n# Tôi thích ăn phở\n# Tôi thích nghe nhạc\n# Tôi thích code Python\n# Viết code ở đây:\nprint(\"Tôi thích ăn phở\")\nprint(\"Tôi thích nghe nhạc\")\nprint(\"Tôi thích code Python\")\n\n# TODO 4: In ra một hình chữ nhật bằng dấu *\n# Kết quả mong muốn:\n# *****\n# *   *\n# *   *\n# *****\n# Viết code ở đây:\nprint(\"*****\")\nprint(\"*   *\")\nprint(\"*   *\")\nprint(\"*****\")\n\n# TODO 5 (Thử thách): In ra tên bạn bằng ký tự đặc biệt\n# Ví dụ nếu tên là \"HI\":\n# H   H  III\n# H   H   I\n# HHHHH   I\n# H   H   I\n# H   H  III\n# Viết code ở đây:\nprint(\"V   V  U   U\")\nprint(\"V   V  U   U\")\nprint(\"V   V  U   U\")\nprint(\" V V   U   U\")\nprint(\"  V     UUU \")\n",
+        "solution": "\"\"\"\nBài tập 01: Hello Python! 🐍\n================================\nMục tiêu: Làm quen với hàm print()\n\nHãy hoàn thành các TODO bên dưới.\nChạy file này bằng: python ex01_hello.py\n\"\"\"\n\n# TODO 1: In ra dòng chữ \"Hello, World!\"\n# Viết code ở đây:\nprint(\"Hello, World!\")\n\n# TODO 2: In ra tên của bạn trên một dòng riêng\n# Viết code ở đây:\nprint(\"Vu\")\n\n# TODO 3: In ra 3 điều bạn thích, mỗi điều trên một dòng\n# Ví dụ:\n# Tôi thích ăn phở\n# Tôi thích nghe nhạc\n# Tôi thích code Python\n# Viết code ở đây:\nprint(\"Tôi thích ăn phở\")\nprint(\"Tôi thích nghe nhạc\")\nprint(\"Tôi thích code Python\")\n\n# TODO 4: In ra một hình chữ nhật bằng dấu *\n# Kết quả mong muốn:\n# *****\n# *   *\n# *   *\n# *****\n# Viết code ở đây:\nprint(\"*****\")\nprint(\"*   *\")\nprint(\"*   *\")\nprint(\"*****\")\n\n# TODO 5 (Thử thách): In ra tên bạn bằng ký tự đặc biệt\n# Ví dụ nếu tên là \"HI\":\n# H   H  III\n# H   H   I\n# HHHHH   I\n# H   H   I\n# H   H  III\n# Viết code ở đây:\nprint(\"V   V  U   U\")\nprint(\"V   V  U   U\")\nprint(\"V   V  U   U\")\nprint(\" V V   U   U\")\nprint(\"  V     UUU \")\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Số học",
+        "title": "Bài 02 · Máy tính Python cơ bản",
+        "desc": "Thực hành các phép cộng, trừ, nhân, chia nguyên //, chia lấy dư % và lũy thừa **.",
+        "note": "Thử đổi nhiệt độ c = 37 sang 100 để kiểm tra công thức đổi độ C sang độ F.",
+        "fallback": "3024\n45000\n153.93791\n14\n2\n37°C = 98.6°F",
+        "starter": "\"\"\"\nBài tập 02: Máy tính Python 🧮\n================================\nMục tiêu: Sử dụng các phép tính cơ bản trong Python\n\"\"\"\n\n# TODO 1: Tính và in ra kết quả của 2024 + 1000\nprint(2024 + 1000)\n\n# TODO 2: Bạn có 150,000 VNĐ, mua 3 ly cà phê giá 35,000 VNĐ/ly.\n# Tính và in ra số tiền còn lại.\nremaining = 150_000 - 3 * 35_000\nprint(remaining)\n\n# TODO 3: Tính diện tích hình tròn có bán kính = 7\n# Gợi ý: Diện tích = 3.14159 * bán_kính ** 2\narea = 3.14159 * 7 ** 2\nprint(area)\n\n# TODO 4: Bạn có 100 viên kẹo chia đều cho 7 người.\n# In ra: mỗi người được bao nhiêu viên (chia nguyên)?\n# In ra: còn dư bao nhiêu viên?\n# Gợi ý: Dùng // và %\nprint(100 // 7)\nprint(100 % 7)\n\n# TODO 5 (Thử thách): Chuyển đổi 37 độ C sang Fahrenheit\n# Công thức: F = C * 9/5 + 32\n# In ra kết quả dạng: \"37°C = ???°F\"\nc = 37\nf = c * 9 / 5 + 32\nprint(f\"{c}°C = {f}°F\")\n",
+        "solution": "\"\"\"\nBài tập 02: Máy tính Python 🧮\n================================\nMục tiêu: Sử dụng các phép tính cơ bản trong Python\n\"\"\"\n\n# TODO 1: Tính và in ra kết quả của 2024 + 1000\nprint(2024 + 1000)\n\n# TODO 2: Bạn có 150,000 VNĐ, mua 3 ly cà phê giá 35,000 VNĐ/ly.\n# Tính và in ra số tiền còn lại.\nremaining = 150_000 - 3 * 35_000\nprint(remaining)\n\n# TODO 3: Tính diện tích hình tròn có bán kính = 7\n# Gợi ý: Diện tích = 3.14159 * bán_kính ** 2\narea = 3.14159 * 7 ** 2\nprint(area)\n\n# TODO 4: Bạn có 100 viên kẹo chia đều cho 7 người.\n# In ra: mỗi người được bao nhiêu viên (chia nguyên)?\n# In ra: còn dư bao nhiêu viên?\n# Gợi ý: Dùng // và %\nprint(100 // 7)\nprint(100 % 7)\n\n# TODO 5 (Thử thách): Chuyển đổi 37 độ C sang Fahrenheit\n# Công thức: F = C * 9/5 + 32\n# In ra kết quả dạng: \"37°C = ???°F\"\nc = 37\nf = c * 9 / 5 + 32\nprint(f\"{c}°C = {f}°F\")\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Input",
+        "title": "Bài 03 · Trò chuyện với input()",
+        "desc": "Nhận dữ liệu từ bàn phím bằng input(), chuyển sang int và in kết quả định dạng.",
+        "note": "Khi chạy bằng Pyodide, hộp thoại nhập sẽ xuất hiện cho mỗi lệnh input().",
+        "fallback": "Xin chào, Minh!\nNăm sinh của bạn là: 2004\nTổng: 15 + 27 = 42\nHôm nay An gặp một chú mèo rất vui có 3 chiếc đuôi!",
+        "starter": "\"\"\"\nBài tập 03: Trò chuyện với Python 💬\n=====================================\nMục tiêu: Sử dụng input() để nhận dữ liệu từ người dùng\n\"\"\"\n\n# TODO 1: Hỏi tên người dùng và in lời chào\n# Ví dụ: \"Xin chào, Minh!\"\nname = input(\"Nhập tên của bạn: \")\nprint(f\"Xin chào, {name}!\")\n\n# TODO 2: Hỏi tuổi người dùng, tính và in năm sinh\n# Gợi ý: Nhớ chuyển input sang int!\nage = int(input(\"Nhập tuổi của bạn: \"))\nbirth_year = 2026 - age\nprint(f\"Năm sinh của bạn là: {birth_year}\")\n\n# TODO 3: Hỏi người dùng nhập 2 số, tính và in tổng\n# Ví dụ output:\n# Nhập số thứ nhất: 15\n# Nhập số thứ hai: 27\n# Tổng: 15 + 27 = 42\nnum1 = int(input(\"Nhập số thứ nhất: \"))\nnum2 = int(input(\"Nhập số thứ hai: \"))\nprint(f\"Tổng: {num1} + {num2} = {num1 + num2}\")\n\n# TODO 4 (Thử thách): Tạo Mad Libs mini\n# Hỏi người dùng nhập: tên, tính từ, con vật, số\n# Rồi in ra câu chuyện vui\nstory_name = input(\"Nhập một tên: \")\nadj = input(\"Nhập một tính từ: \")\nanimal = input(\"Nhập một con vật: \")\nnumber = input(\"Nhập một số: \")\nprint(f\"Hôm nay {story_name} gặp một chú {animal} rất {adj} có {number} chiếc đuôi!\")\n",
+        "solution": "\"\"\"\nBài tập 03: Trò chuyện với Python 💬\n=====================================\nMục tiêu: Sử dụng input() để nhận dữ liệu từ người dùng\n\"\"\"\n\n# TODO 1: Hỏi tên người dùng và in lời chào\n# Ví dụ: \"Xin chào, Minh!\"\nname = input(\"Nhập tên của bạn: \")\nprint(f\"Xin chào, {name}!\")\n\n# TODO 2: Hỏi tuổi người dùng, tính và in năm sinh\n# Gợi ý: Nhớ chuyển input sang int!\nage = int(input(\"Nhập tuổi của bạn: \"))\nbirth_year = 2026 - age\nprint(f\"Năm sinh của bạn là: {birth_year}\")\n\n# TODO 3: Hỏi người dùng nhập 2 số, tính và in tổng\n# Ví dụ output:\n# Nhập số thứ nhất: 15\n# Nhập số thứ hai: 27\n# Tổng: 15 + 27 = 42\nnum1 = int(input(\"Nhập số thứ nhất: \"))\nnum2 = int(input(\"Nhập số thứ hai: \"))\nprint(f\"Tổng: {num1} + {num2} = {num1 + num2}\")\n\n# TODO 4 (Thử thách): Tạo Mad Libs mini\n# Hỏi người dùng nhập: tên, tính từ, con vật, số\n# Rồi in ra câu chuyện vui\nstory_name = input(\"Nhập một tên: \")\nadj = input(\"Nhập một tính từ: \")\nanimal = input(\"Nhập một con vật: \")\nnumber = input(\"Nhập một số: \")\nprint(f\"Hôm nay {story_name} gặp một chú {animal} rất {adj} có {number} chiếc đuôi!\")\n"
+      }
+    ]
+  },
+  {
+    "id": "w02",
+    "num": "02",
+    "group": "Nền tảng",
+    "shortTitle": "Tuần 02",
+    "title": "Biến và kiểu dữ liệu",
+    "desc": "Gán biến cơ bản, kiểm tra kiểu bằng type(), ép kiểu và nhập dữ liệu.",
+    "intro": "Tuần này giúp bạn nắm chắc bốn kiểu dữ liệu nền tảng: str, int, float và bool.",
+    "dir": "week-02-variables-types",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Biến",
+        "title": "Bài 01 · Khai báo biến và xem kiểu",
+        "desc": "Tạo biến chuỗi, số nguyên, số thực, boolean và in kiểu bằng type().",
+        "note": "Thử đổi giá trị của a và b hoặc bỏ dòng hoán đổi a, b = b, a để quan sát sự khác biệt.",
+        "fallback": "Vu <class 'str'>\n22 <class 'int'>\n8.5 <class 'float'>\nTrue <class 'bool'>\na = 20, b = 10\n150\n120\n240\n80\nHọ tên: Le Vu, 22 tuổi",
+        "starter": "\"\"\"\nBài tập 01: Biến trong Python 📦\n=================================\nMục tiêu: Hiểu cách khai báo và sử dụng biến\n\"\"\"\n\n# TODO 1: Tạo 4 biến lưu thông tin cá nhân\n# ten = ???       (str)\n# tuoi = ???      (int)\n# diem_tb = ???   (float)\n# dang_hoc = ???  (bool)\n# In ra giá trị và kiểu dữ liệu của mỗi biến bằng type()\nten = \"Vu\"\ntuoi = 22\ndiem_tb = 8.5\ndang_hoc = True\nprint(ten, type(ten))\nprint(tuoi, type(tuoi))\nprint(diem_tb, type(diem_tb))\nprint(dang_hoc, type(dang_hoc))\n\n# TODO 2: Hoán đổi giá trị 2 biến KHÔNG dùng biến tạm\n# a = 10\n# b = 20\n# Sau hoán đổi: a = 20, b = 10\n# Gợi ý: Python cho phép a, b = b, a\na = 10\nb = 20\na, b = b, a\nprint(f\"a = {a}, b = {b}\")\n\n# TODO 3: Augmented assignment\n# Cho x = 100. Dùng +=, -=, *=, //= để biến đổi x qua 4 bước\n# In ra x sau mỗi bước\nx = 100\nx += 50\nprint(x)\nx -= 30\nprint(x)\nx *= 2\nprint(x)\nx //= 3\nprint(x)\n\n# TODO 4 (Thử thách): Multiple assignment\n# Gán 3 biến trên 1 dòng: ho, ten, tuoi = ???\n# In ra: \"Họ tên: [ho] [ten], [tuoi] tuổi\"\nho, ten, tuoi = \"Le\", \"Vu\", 22\nprint(f\"Họ tên: {ho} {ten}, {tuoi} tuổi\")\n",
+        "solution": "\"\"\"\nBài tập 01: Biến trong Python 📦\n=================================\nMục tiêu: Hiểu cách khai báo và sử dụng biến\n\"\"\"\n\n# TODO 1: Tạo 4 biến lưu thông tin cá nhân\n# ten = ???       (str)\n# tuoi = ???      (int)\n# diem_tb = ???   (float)\n# dang_hoc = ???  (bool)\n# In ra giá trị và kiểu dữ liệu của mỗi biến bằng type()\nten = \"Vu\"\ntuoi = 22\ndiem_tb = 8.5\ndang_hoc = True\nprint(ten, type(ten))\nprint(tuoi, type(tuoi))\nprint(diem_tb, type(diem_tb))\nprint(dang_hoc, type(dang_hoc))\n\n# TODO 2: Hoán đổi giá trị 2 biến KHÔNG dùng biến tạm\n# a = 10\n# b = 20\n# Sau hoán đổi: a = 20, b = 10\n# Gợi ý: Python cho phép a, b = b, a\na = 10\nb = 20\na, b = b, a\nprint(f\"a = {a}, b = {b}\")\n\n# TODO 3: Augmented assignment\n# Cho x = 100. Dùng +=, -=, *=, //= để biến đổi x qua 4 bước\n# In ra x sau mỗi bước\nx = 100\nx += 50\nprint(x)\nx -= 30\nprint(x)\nx *= 2\nprint(x)\nx //= 3\nprint(x)\n\n# TODO 4 (Thử thách): Multiple assignment\n# Gán 3 biến trên 1 dòng: ho, ten, tuoi = ???\n# In ra: \"Họ tên: [ho] [ten], [tuoi] tuổi\"\nho, ten, tuoi = \"Le\", \"Vu\", 22\nprint(f\"Họ tên: {ho} {ten}, {tuoi} tuổi\")\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Chuyển kiểu",
+        "title": "Bài 02 · Ép kiểu int(), float(), bool()",
+        "desc": "Chuyển đổi dữ liệu giữa chuỗi, số nguyên, số thực và kiểm tra giá trị truthy/falsy.",
+        "note": "Thử kiểm tra bool('0') và bool(' ') — vì sao chúng đều trả về True?",
+        "fallback": "50\n3\nFalse True False True False True\nBMI: 22.9\n1 giờ 1 phút 1 giây",
+        "starter": "\"\"\"\nBài tập 02: Chuyển đổi kiểu dữ liệu 🔄\n=========================================\nMục tiêu: Thành thạo int(), float(), str(), bool()\n\"\"\"\n\n# TODO 1: Cho so_text = \"42\"\n# Chuyển sang int, cộng thêm 8, in kết quả\nso_text = \"42\"\nprint(int(so_text) + 8)\n\n# TODO 2: Cho pi = 3.14159\n# Chuyển sang int (sẽ được bao nhiêu?), in kết quả\npi = 3.14159\nprint(int(pi))\n\n# TODO 3: Kiểm tra bool() của các giá trị sau và in kết quả\n# bool(0), bool(1), bool(\"\"), bool(\"hello\"), bool([]), bool([1,2])\nprint(bool(0), bool(1), bool(\"\"), bool(\"hello\"), bool([]), bool([1, 2]))\n\n# TODO 4: Nhập chiều cao (m) và cân nặng (kg) từ người dùng\n# Tính BMI = cân_nặng / (chiều_cao ** 2)\n# In ra BMI với 1 chữ số thập phân\nheight = float(input(\"Nhập chiều cao (m): \"))\nweight = float(input(\"Nhập cân nặng (kg): \"))\nbmi = weight / (height ** 2)\nprint(f\"BMI: {bmi:.1f}\")\n\n# TODO 5 (Thử thách): Nhập số giây, chuyển sang giờ:phút:giây\n# Ví dụ: 3661 giây → \"1 giờ 1 phút 1 giây\"\ntotal_seconds = int(input(\"Nhập số giây: \"))\nhours = total_seconds // 3600\nminutes = (total_seconds % 3600) // 60\nseconds = total_seconds % 60\nprint(f\"{hours} giờ {minutes} phút {seconds} giây\")\n",
+        "solution": "\"\"\"\nBài tập 02: Chuyển đổi kiểu dữ liệu 🔄\n=========================================\nMục tiêu: Thành thạo int(), float(), str(), bool()\n\"\"\"\n\n# TODO 1: Cho so_text = \"42\"\n# Chuyển sang int, cộng thêm 8, in kết quả\nso_text = \"42\"\nprint(int(so_text) + 8)\n\n# TODO 2: Cho pi = 3.14159\n# Chuyển sang int (sẽ được bao nhiêu?), in kết quả\npi = 3.14159\nprint(int(pi))\n\n# TODO 3: Kiểm tra bool() của các giá trị sau và in kết quả\n# bool(0), bool(1), bool(\"\"), bool(\"hello\"), bool([]), bool([1,2])\nprint(bool(0), bool(1), bool(\"\"), bool(\"hello\"), bool([]), bool([1, 2]))\n\n# TODO 4: Nhập chiều cao (m) và cân nặng (kg) từ người dùng\n# Tính BMI = cân_nặng / (chiều_cao ** 2)\n# In ra BMI với 1 chữ số thập phân\nheight = float(input(\"Nhập chiều cao (m): \"))\nweight = float(input(\"Nhập cân nặng (kg): \"))\nbmi = weight / (height ** 2)\nprint(f\"BMI: {bmi:.1f}\")\n\n# TODO 5 (Thử thách): Nhập số giây, chuyển sang giờ:phút:giây\n# Ví dụ: 3661 giây → \"1 giờ 1 phút 1 giây\"\ntotal_seconds = int(input(\"Nhập số giây: \"))\nhours = total_seconds // 3600\nminutes = (total_seconds % 3600) // 60\nseconds = total_seconds % 60\nprint(f\"{hours} giờ {minutes} phút {seconds} giây\")\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Máy tính",
+        "title": "Bài 03 · Máy tính nhận input()",
+        "desc": "Nhập hai số, tính tổng/hiệu/tích/thương, diện tích hình tròn và giá sau giảm.",
+        "note": "Thử nhập số thứ hai là 0 để xem điều kiện kiểm tra chia cho 0 hoạt động thế nào.",
+        "fallback": "Tổng: 42.0\nHiệu: -12.0\nTích: 405.0\nThương: 0.5555555555555556\nDiện tích: 78.54\nChu vi: 31.42\nGiá sau giảm: 400,000\nSố USD tương ứng: 40.00",
+        "starter": "\"\"\"\nBài tập 03: Máy tính nhận input 🖥️\n====================================\nMục tiêu: Kết hợp input() với tính toán\n\"\"\"\n\n# TODO 1: Nhập 2 số từ người dùng, in ra tổng, hiệu, tích, thương\na = float(input(\"Nhập số thứ nhất: \"))\nb = float(input(\"Nhập số thứ hai: \"))\nprint(f\"Tổng: {a + b}\")\nprint(f\"Hiệu: {a - b}\")\nprint(f\"Tích: {a * b}\")\nprint(f\"Thương: {a / b if b != 0 else 'Không thể chia cho 0'}\")\n\n# TODO 2: Nhập bán kính hình tròn, tính và in:\n# - Diện tích = π × r²\n# - Chu vi = 2 × π × r\n# Dùng pi = 3.14159\npi = 3.14159\nr = float(input(\"Nhập bán kính: \"))\nprint(f\"Diện tích: {pi * r ** 2:.2f}\")\nprint(f\"Chu vi: {2 * pi * r:.2f}\")\n\n# TODO 3: Nhập giá gốc và % giảm giá\n# Tính và in giá sau khi giảm\n# Ví dụ: Giá gốc 500,000, giảm 20% → 400,000\noriginal_price = float(input(\"Nhập giá gốc: \"))\ndiscount_pct = float(input(\"Nhập % giảm giá: \"))\nfinal_price = original_price * (1 - discount_pct / 100)\nprint(f\"Giá sau giảm: {final_price:,.0f}\")\n\n# TODO 4 (Thử thách): Máy đổi tiền\n# Nhập số tiền VNĐ, tỷ giá USD/VNĐ\n# In ra số USD tương ứng (làm tròn 2 chữ số)\nvnd = float(input(\"Nhập số tiền VNĐ: \"))\nrate = float(input(\"Nhập tỷ giá USD/VNĐ: \"))\nusd = vnd / rate\nprint(f\"Số USD tương ứng: {usd:.2f}\")\n",
+        "solution": "\"\"\"\nBài tập 03: Máy tính nhận input 🖥️\n====================================\nMục tiêu: Kết hợp input() với tính toán\n\"\"\"\n\n# TODO 1: Nhập 2 số từ người dùng, in ra tổng, hiệu, tích, thương\na = float(input(\"Nhập số thứ nhất: \"))\nb = float(input(\"Nhập số thứ hai: \"))\nprint(f\"Tổng: {a + b}\")\nprint(f\"Hiệu: {a - b}\")\nprint(f\"Tích: {a * b}\")\nprint(f\"Thương: {a / b if b != 0 else 'Không thể chia cho 0'}\")\n\n# TODO 2: Nhập bán kính hình tròn, tính và in:\n# - Diện tích = π × r²\n# - Chu vi = 2 × π × r\n# Dùng pi = 3.14159\npi = 3.14159\nr = float(input(\"Nhập bán kính: \"))\nprint(f\"Diện tích: {pi * r ** 2:.2f}\")\nprint(f\"Chu vi: {2 * pi * r:.2f}\")\n\n# TODO 3: Nhập giá gốc và % giảm giá\n# Tính và in giá sau khi giảm\n# Ví dụ: Giá gốc 500,000, giảm 20% → 400,000\noriginal_price = float(input(\"Nhập giá gốc: \"))\ndiscount_pct = float(input(\"Nhập % giảm giá: \"))\nfinal_price = original_price * (1 - discount_pct / 100)\nprint(f\"Giá sau giảm: {final_price:,.0f}\")\n\n# TODO 4 (Thử thách): Máy đổi tiền\n# Nhập số tiền VNĐ, tỷ giá USD/VNĐ\n# In ra số USD tương ứng (làm tròn 2 chữ số)\nvnd = float(input(\"Nhập số tiền VNĐ: \"))\nrate = float(input(\"Nhập tỷ giá USD/VNĐ: \"))\nusd = vnd / rate\nprint(f\"Số USD tương ứng: {usd:.2f}\")\n"
+      }
+    ]
+  },
+  {
+    "id": "w03",
+    "num": "03",
+    "group": "Nền tảng",
+    "shortTitle": "Tuần 03",
+    "title": "Cấu trúc điều kiện",
+    "desc": "Rẽ nhánh chương trình với if, elif, else và các toán tử logic and, or, not.",
+    "intro": "Tập trung vào cách viết điều kiện rõ ràng, dễ đọc và không bỏ sót trường hợp biên.",
+    "dir": "week-03-conditionals",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · if/elif",
+        "title": "Bài 01 · Phân loại tuổi, điểm và năm nhuận",
+        "desc": "Áp dụng chuỗi if/elif/else để xếp loại và tìm số lớn nhất không dùng max().",
+        "note": "Thử kiểm tra ba năm đặc biệt: 1900 (không nhuận), 2000 (nhuận) và 2024 (nhuận).",
+        "fallback": "Người lớn\nGiỏi\n2024 là năm nhuận\nSố lớn nhất là: 9.0",
+        "starter": "\"\"\"\nBài tập 01: if/elif/else cơ bản 🔀\n====================================\nMục tiêu: Viết câu lệnh điều kiện đúng cú pháp\n\"\"\"\n\n# TODO 1: Nhập tuổi, in ra nhóm tuổi\n# < 13: \"Thiếu nhi\"\n# 13-17: \"Thiếu niên\"\n# 18-64: \"Người lớn\"\n# >= 65: \"Người cao tuổi\"\ntuoi = int(input(\"Nhập tuổi: \"))\nif tuoi < 13:\n    print(\"Thiếu nhi\")\nelif tuoi <= 17:\n    print(\"Thiếu niên\")\nelif tuoi <= 64:\n    print(\"Người lớn\")\nelse:\n    print(\"Người cao tuổi\")\n\n# TODO 2: Nhập điểm (0-10), xếp loại:\n# >= 9: Xuất sắc, >= 8: Giỏi, >= 6.5: Khá, >= 5: TB, < 5: Yếu\ndiem = float(input(\"Nhập điểm (0-10): \"))\nif diem >= 9:\n    print(\"Xuất sắc\")\nelif diem >= 8:\n    print(\"Giỏi\")\nelif diem >= 6.5:\n    print(\"Khá\")\nelif diem >= 5:\n    print(\"TB\")\nelse:\n    print(\"Yếu\")\n\n# TODO 3: Nhập năm, kiểm tra năm nhuận\n# Năm nhuận: chia hết cho 4, NHƯNG không chia hết cho 100,\n# TRỪ KHI chia hết cho 400\n# 2000 → nhuận, 1900 → không, 2024 → nhuận\nnam = int(input(\"Nhập năm: \"))\nif (nam % 4 == 0 and nam % 100 != 0) or (nam % 400 == 0):\n    print(f\"{nam} là năm nhuận\")\nelse:\n    print(f\"{nam} không phải năm nhuận\")\n\n# TODO 4 (Thử thách): Nhập 3 số, in ra số lớn nhất\n# KHÔNG dùng hàm max() — chỉ dùng if/elif/else\na = float(input(\"Nhập số thứ nhất: \"))\nb = float(input(\"Nhập số thứ hai: \"))\nc = float(input(\"Nhập số thứ ba: \"))\nif a >= b and a >= c:\n    largest = a\nelif b >= a and b >= c:\n    largest = b\nelse:\n    largest = c\nprint(f\"Số lớn nhất là: {largest}\")\n",
+        "solution": "\"\"\"\nBài tập 01: if/elif/else cơ bản 🔀\n====================================\nMục tiêu: Viết câu lệnh điều kiện đúng cú pháp\n\"\"\"\n\n# TODO 1: Nhập tuổi, in ra nhóm tuổi\n# < 13: \"Thiếu nhi\"\n# 13-17: \"Thiếu niên\"\n# 18-64: \"Người lớn\"\n# >= 65: \"Người cao tuổi\"\ntuoi = int(input(\"Nhập tuổi: \"))\nif tuoi < 13:\n    print(\"Thiếu nhi\")\nelif tuoi <= 17:\n    print(\"Thiếu niên\")\nelif tuoi <= 64:\n    print(\"Người lớn\")\nelse:\n    print(\"Người cao tuổi\")\n\n# TODO 2: Nhập điểm (0-10), xếp loại:\n# >= 9: Xuất sắc, >= 8: Giỏi, >= 6.5: Khá, >= 5: TB, < 5: Yếu\ndiem = float(input(\"Nhập điểm (0-10): \"))\nif diem >= 9:\n    print(\"Xuất sắc\")\nelif diem >= 8:\n    print(\"Giỏi\")\nelif diem >= 6.5:\n    print(\"Khá\")\nelif diem >= 5:\n    print(\"TB\")\nelse:\n    print(\"Yếu\")\n\n# TODO 3: Nhập năm, kiểm tra năm nhuận\n# Năm nhuận: chia hết cho 4, NHƯNG không chia hết cho 100,\n# TRỪ KHI chia hết cho 400\n# 2000 → nhuận, 1900 → không, 2024 → nhuận\nnam = int(input(\"Nhập năm: \"))\nif (nam % 4 == 0 and nam % 100 != 0) or (nam % 400 == 0):\n    print(f\"{nam} là năm nhuận\")\nelse:\n    print(f\"{nam} không phải năm nhuận\")\n\n# TODO 4 (Thử thách): Nhập 3 số, in ra số lớn nhất\n# KHÔNG dùng hàm max() — chỉ dùng if/elif/else\na = float(input(\"Nhập số thứ nhất: \"))\nb = float(input(\"Nhập số thứ hai: \"))\nc = float(input(\"Nhập số thứ ba: \"))\nif a >= b and a >= c:\n    largest = a\nelif b >= a and b >= c:\n    largest = b\nelse:\n    largest = c\nprint(f\"Số lớn nhất là: {largest}\")\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Logic",
+        "title": "Bài 02 · Toán tử logic and, or, not",
+        "desc": "Kiểm tra điều kiện lái xe, phân loại tam giác, độ mạnh mật khẩu và FizzBuzz.",
+        "note": "Trong FizzBuzz, vì sao phải kiểm tra chia hết cho cả 3 và 5 trước tiên?",
+        "fallback": "Đủ điều kiện lái xe\nTam giác cân\nMật khẩu mạnh\nFizzBuzz",
+        "starter": "\"\"\"\nBài tập 02: Toán tử logic 🧠\n==============================\nMục tiêu: Kết hợp and, or, not trong điều kiện\n\"\"\"\n\n# TODO 1: Kiểm tra đủ điều kiện lái xe\n# tuoi >= 18 AND co_bang_lai == True AND khong_say == True\ntuoi = int(input(\"Tuổi: \"))\nco_bang_lai = input(\"Có bằng lái? (y/n): \").lower() == \"y\"\nkhong_say = input(\"Tỉnh táo? (y/n): \").lower() == \"y\"\n# Viết if kiểm tra và in kết quả\nif tuoi >= 18 and co_bang_lai and khong_say:\n    print(\"Đủ điều kiện lái xe\")\nelse:\n    print(\"Không đủ điều kiện lái xe\")\n\n# TODO 2: Phân loại tam giác\n# Nhập 3 cạnh a, b, c\n# Kiểm tra: có tạo thành tam giác không? (tổng 2 cạnh > cạnh còn lại)\n# Nếu có: đều, cân, hay thường?\na = float(input(\"Cạnh a: \"))\nb = float(input(\"Cạnh b: \"))\nc = float(input(\"Cạnh c: \"))\nif a + b > c and a + c > b and b + c > a:\n    if a == b == c:\n        print(\"Tam giác đều\")\n    elif a == b or b == c or a == c:\n        print(\"Tam giác cân\")\n    else:\n        print(\"Tam giác thường\")\nelse:\n    print(\"Không tạo thành tam giác\")\n\n# TODO 3: Kiểm tra mật khẩu mạnh\n# Mật khẩu mạnh khi: >= 8 ký tự AND có chữ hoa AND có chữ thường AND có số\n# Gợi ý: dùng any(c.isupper() for c in pw), any(c.islower()...), any(c.isdigit()...)\npw = input(\"Nhập mật khẩu: \")\nif (\n    len(pw) >= 8\n    and any(ch.isupper() for ch in pw)\n    and any(ch.islower() for ch in pw)\n    and any(ch.isdigit() for ch in pw)\n):\n    print(\"Mật khẩu mạnh\")\nelse:\n    print(\"Mật khẩu chưa mạnh\")\n\n# TODO 4 (Thử thách): FizzBuzz\n# Nhập số n. In \"Fizz\" nếu chia hết 3, \"Buzz\" nếu chia hết 5,\n# \"FizzBuzz\" nếu chia hết cả 3 và 5, ngược lại in số đó\nn = int(input(\"Nhập số n: \"))\nif n % 3 == 0 and n % 5 == 0:\n    print(\"FizzBuzz\")\nelif n % 3 == 0:\n    print(\"Fizz\")\nelif n % 5 == 0:\n    print(\"Buzz\")\nelse:\n    print(n)\n",
+        "solution": "\"\"\"\nBài tập 02: Toán tử logic 🧠\n==============================\nMục tiêu: Kết hợp and, or, not trong điều kiện\n\"\"\"\n\n# TODO 1: Kiểm tra đủ điều kiện lái xe\n# tuoi >= 18 AND co_bang_lai == True AND khong_say == True\ntuoi = int(input(\"Tuổi: \"))\nco_bang_lai = input(\"Có bằng lái? (y/n): \").lower() == \"y\"\nkhong_say = input(\"Tỉnh táo? (y/n): \").lower() == \"y\"\n# Viết if kiểm tra và in kết quả\nif tuoi >= 18 and co_bang_lai and khong_say:\n    print(\"Đủ điều kiện lái xe\")\nelse:\n    print(\"Không đủ điều kiện lái xe\")\n\n# TODO 2: Phân loại tam giác\n# Nhập 3 cạnh a, b, c\n# Kiểm tra: có tạo thành tam giác không? (tổng 2 cạnh > cạnh còn lại)\n# Nếu có: đều, cân, hay thường?\na = float(input(\"Cạnh a: \"))\nb = float(input(\"Cạnh b: \"))\nc = float(input(\"Cạnh c: \"))\nif a + b > c and a + c > b and b + c > a:\n    if a == b == c:\n        print(\"Tam giác đều\")\n    elif a == b or b == c or a == c:\n        print(\"Tam giác cân\")\n    else:\n        print(\"Tam giác thường\")\nelse:\n    print(\"Không tạo thành tam giác\")\n\n# TODO 3: Kiểm tra mật khẩu mạnh\n# Mật khẩu mạnh khi: >= 8 ký tự AND có chữ hoa AND có chữ thường AND có số\n# Gợi ý: dùng any(c.isupper() for c in pw), any(c.islower()...), any(c.isdigit()...)\npw = input(\"Nhập mật khẩu: \")\nif (\n    len(pw) >= 8\n    and any(ch.isupper() for ch in pw)\n    and any(ch.islower() for ch in pw)\n    and any(ch.isdigit() for ch in pw)\n):\n    print(\"Mật khẩu mạnh\")\nelse:\n    print(\"Mật khẩu chưa mạnh\")\n\n# TODO 4 (Thử thách): FizzBuzz\n# Nhập số n. In \"Fizz\" nếu chia hết 3, \"Buzz\" nếu chia hết 5,\n# \"FizzBuzz\" nếu chia hết cả 3 và 5, ngược lại in số đó\nn = int(input(\"Nhập số n: \"))\nif n % 3 == 0 and n % 5 == 0:\n    print(\"FizzBuzz\")\nelif n % 3 == 0:\n    print(\"Fizz\")\nelif n % 5 == 0:\n    print(\"Buzz\")\nelse:\n    print(n)\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Lồng nhau",
+        "title": "Bài 03 · ATM, BMI và vé xem phim",
+        "desc": "Xử lý các quy tắc nghiệp vụ có nhiều điều kiện lồng nhau.",
+        "note": "Thử rút số tiền không chia hết cho 50,000 hoặc lớn hơn số dư để kiểm tra validation.",
+        "fallback": "Rút thành công 200,000 VNĐ. Số dư còn lại: 800,000 VNĐ.\nBMI: 22.0\nBình thường — rất tốt, hãy duy trì nhé!\nGiá vé cuối cùng: 83,200 VNĐ",
+        "starter": "\"\"\"\nBài tập 03: Điều kiện lồng nhau 🪆\n====================================\nMục tiêu: Xử lý logic phức tạp với if lồng nhau\n\"\"\"\n\n# TODO 1: ATM rút tiền\n# Nhập số dư hiện tại và số tiền muốn rút\n# Kiểm tra: số tiền rút > 0? Đủ số dư không? Bội số 50,000?\n# In thông báo phù hợp\nbalance = int(input(\"Nhập số dư hiện tại: \"))\nwithdraw = int(input(\"Nhập số tiền muốn rút: \"))\nif withdraw <= 0:\n    print(\"Số tiền rút phải lớn hơn 0.\")\nelif withdraw > balance:\n    print(\"Số dư không đủ.\")\nelif withdraw % 50_000 != 0:\n    print(\"Số tiền rút phải là bội số của 50,000.\")\nelse:\n    balance -= withdraw\n    print(f\"Rút thành công {withdraw:,} VNĐ. Số dư còn lại: {balance:,} VNĐ.\")\n\n# TODO 2: Xếp loại BMI\n# Nhập chiều cao (m) và cân nặng (kg)\n# BMI = weight / height^2\n# < 18.5: Thiếu cân → gợi ý tăng cân\n# 18.5-24.9: Bình thường → khen\n# 25-29.9: Thừa cân → cảnh báo nhẹ\n# >= 30: Béo phì → khuyến nghị gặp bác sĩ\nheight = float(input(\"Nhập chiều cao (m): \"))\nweight = float(input(\"Nhập cân nặng (kg): \"))\nbmi = weight / (height ** 2)\nprint(f\"BMI: {bmi:.1f}\")\nif bmi < 18.5:\n    print(\"Thiếu cân — hãy ăn uống đủ chất để tăng cân.\")\nelif bmi < 25:\n    print(\"Bình thường — rất tốt, hãy duy trì nhé!\")\nelif bmi < 30:\n    print(\"Thừa cân — nên điều chỉnh chế độ ăn và tập luyện.\")\nelse:\n    print(\"Béo phì — khuyến nghị gặp bác sĩ để được tư vấn.\")\n\n# TODO 3: Máy bán vé xem phim\n# Nhập: loại vé (thuong/vip), ngày (thuong/cuoi_tuan), tuổi\n# Giá cơ bản: thường 80k, VIP 120k\n# Cuối tuần: +30%\n# Trẻ em (<12) và người cao tuổi (>=65): giảm 50%\n# Sinh viên (18-25): giảm 20%\n# In giá vé cuối cùng\nticket_type = input(\"Loại vé (thuong/vip): \").strip().lower()\nday_type = input(\"Ngày (thuong/cuoi_tuan): \").strip().lower()\nage = int(input(\"Tuổi: \"))\n\nprice = 120_000 if ticket_type == \"vip\" else 80_000\nif day_type == \"cuoi_tuan\":\n    price *= 1.3\nif age < 12 or age >= 65:\n    price *= 0.5\nelif 18 <= age <= 25:\n    price *= 0.8\n\nprint(f\"Giá vé cuối cùng: {price:,.0f} VNĐ\")\n",
+        "solution": "\"\"\"\nBài tập 03: Điều kiện lồng nhau 🪆\n====================================\nMục tiêu: Xử lý logic phức tạp với if lồng nhau\n\"\"\"\n\n# TODO 1: ATM rút tiền\n# Nhập số dư hiện tại và số tiền muốn rút\n# Kiểm tra: số tiền rút > 0? Đủ số dư không? Bội số 50,000?\n# In thông báo phù hợp\nbalance = int(input(\"Nhập số dư hiện tại: \"))\nwithdraw = int(input(\"Nhập số tiền muốn rút: \"))\nif withdraw <= 0:\n    print(\"Số tiền rút phải lớn hơn 0.\")\nelif withdraw > balance:\n    print(\"Số dư không đủ.\")\nelif withdraw % 50_000 != 0:\n    print(\"Số tiền rút phải là bội số của 50,000.\")\nelse:\n    balance -= withdraw\n    print(f\"Rút thành công {withdraw:,} VNĐ. Số dư còn lại: {balance:,} VNĐ.\")\n\n# TODO 2: Xếp loại BMI\n# Nhập chiều cao (m) và cân nặng (kg)\n# BMI = weight / height^2\n# < 18.5: Thiếu cân → gợi ý tăng cân\n# 18.5-24.9: Bình thường → khen\n# 25-29.9: Thừa cân → cảnh báo nhẹ\n# >= 30: Béo phì → khuyến nghị gặp bác sĩ\nheight = float(input(\"Nhập chiều cao (m): \"))\nweight = float(input(\"Nhập cân nặng (kg): \"))\nbmi = weight / (height ** 2)\nprint(f\"BMI: {bmi:.1f}\")\nif bmi < 18.5:\n    print(\"Thiếu cân — hãy ăn uống đủ chất để tăng cân.\")\nelif bmi < 25:\n    print(\"Bình thường — rất tốt, hãy duy trì nhé!\")\nelif bmi < 30:\n    print(\"Thừa cân — nên điều chỉnh chế độ ăn và tập luyện.\")\nelse:\n    print(\"Béo phì — khuyến nghị gặp bác sĩ để được tư vấn.\")\n\n# TODO 3: Máy bán vé xem phim\n# Nhập: loại vé (thuong/vip), ngày (thuong/cuoi_tuan), tuổi\n# Giá cơ bản: thường 80k, VIP 120k\n# Cuối tuần: +30%\n# Trẻ em (<12) và người cao tuổi (>=65): giảm 50%\n# Sinh viên (18-25): giảm 20%\n# In giá vé cuối cùng\nticket_type = input(\"Loại vé (thuong/vip): \").strip().lower()\nday_type = input(\"Ngày (thuong/cuoi_tuan): \").strip().lower()\nage = int(input(\"Tuổi: \"))\n\nprice = 120_000 if ticket_type == \"vip\" else 80_000\nif day_type == \"cuoi_tuan\":\n    price *= 1.3\nif age < 12 or age >= 65:\n    price *= 0.5\nelif 18 <= age <= 25:\n    price *= 0.8\n\nprint(f\"Giá vé cuối cùng: {price:,.0f} VNĐ\")\n"
+      }
+    ]
+  },
+  {
+    "id": "w04",
+    "num": "04",
+    "group": "Nền tảng",
+    "shortTitle": "Tuần 04",
+    "title": "Chuỗi và biểu thức chính quy",
+    "desc": "Cắt chuỗi bằng slicing, dùng phương thức chuỗi, định dạng f-string và regex cơ bản.",
+    "intro": "Văn bản là dạng dữ liệu phổ biến nhất. Hãy luyện cách làm sạch và trích xuất thông tin từ chuỗi.",
+    "dir": "week-04-strings",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Slicing",
+        "title": "Bài 01 · Indexing và slicing chuỗi",
+        "desc": "Truy cập ký tự theo chỉ số âm, cắt chuỗi con, đảo ngược và kiểm tra đối xứng.",
+        "note": "Thử nhập 'racecar' và 'hello' để kiểm tra palindrome bằng s == s[::-1].",
+        "fallback": "P y Pytho\nJourney\nyenruoJ nohtyP\nPto ore\nTỉnh: 00, Giới tính: 1, Năm sinh: 09\nTrue",
+        "starter": "\"\"\"\nBài tập 01: Indexing & Slicing chuỗi 🔤\n=========================================\nMục tiêu: Thành thạo truy cập và cắt chuỗi\n\"\"\"\n\n# TODO 1: Cho s = \"Python Journey\"\n# In ra: ký tự đầu, ký tự cuối (dùng index âm), 5 ký tự đầu\ns = \"Python Journey\"\nprint(s[0], s[-1], s[:5])\n\n# TODO 2: Dùng slicing để:\n# a) Lấy \"Journey\" từ s\n# b) Đảo ngược chuỗi s\n# c) Lấy mỗi ký tự thứ 2 từ s\nprint(s[7:])\nprint(s[::-1])\nprint(s[::2])\n\n# TODO 3: Nhập CCCD (12 chữ số)\n# In ra: mã tỉnh (2 số đầu), giới tính (số thứ 3), năm sinh (2 số tiếp)\n# Ví dụ: \"001099012345\" → Tỉnh: 00, Giới tính: 1, Năm sinh: 099\ncccd = input(\"Nhập số CCCD (12 chữ số): \").strip()\nprint(f\"Tỉnh: {cccd[:2]}, Giới tính: {cccd[2]}, Năm sinh: {cccd[3:5]}\")\n\n# TODO 4 (Thử thách): Kiểm tra chuỗi đối xứng (palindrome)\n# Nhập chuỗi, kiểm tra có đọc xuôi ngược giống nhau không\n# \"racecar\" → True, \"hello\" → False\n# Gợi ý: So sánh s với s[::-1]\ntext = input(\"Nhập chuỗi kiểm tra đối xứng: \")\nprint(text == text[::-1])\n",
+        "solution": "\"\"\"\nBài tập 01: Indexing & Slicing chuỗi 🔤\n=========================================\nMục tiêu: Thành thạo truy cập và cắt chuỗi\n\"\"\"\n\n# TODO 1: Cho s = \"Python Journey\"\n# In ra: ký tự đầu, ký tự cuối (dùng index âm), 5 ký tự đầu\ns = \"Python Journey\"\nprint(s[0], s[-1], s[:5])\n\n# TODO 2: Dùng slicing để:\n# a) Lấy \"Journey\" từ s\n# b) Đảo ngược chuỗi s\n# c) Lấy mỗi ký tự thứ 2 từ s\nprint(s[7:])\nprint(s[::-1])\nprint(s[::2])\n\n# TODO 3: Nhập CCCD (12 chữ số)\n# In ra: mã tỉnh (2 số đầu), giới tính (số thứ 3), năm sinh (2 số tiếp)\n# Ví dụ: \"001099012345\" → Tỉnh: 00, Giới tính: 1, Năm sinh: 099\ncccd = input(\"Nhập số CCCD (12 chữ số): \").strip()\nprint(f\"Tỉnh: {cccd[:2]}, Giới tính: {cccd[2]}, Năm sinh: {cccd[3:5]}\")\n\n# TODO 4 (Thử thách): Kiểm tra chuỗi đối xứng (palindrome)\n# Nhập chuỗi, kiểm tra có đọc xuôi ngược giống nhau không\n# \"racecar\" → True, \"hello\" → False\n# Gợi ý: So sánh s với s[::-1]\ntext = input(\"Nhập chuỗi kiểm tra đối xứng: \")\nprint(text == text[::-1])\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Methods",
+        "title": "Bài 02 · Phương thức xử lý chuỗi",
+        "desc": "Chuẩn hóa email với strip()/lower(), tách họ tên, kiểm tra đuôi file và mã Caesar.",
+        "note": "Thử đổi bước dịch shift = 3 thành shift = -3 để giải mã ngược lại chuỗi Caesar.",
+        "fallback": "user@example.com\nHello World Python Programming\n4\nhello world PYTHON programming\nHọ: Nguyễn, Tên: An\nTrue\ndef",
+        "starter": "\"\"\"\nBài tập 02: Phương thức chuỗi 🛠️\n===================================\nMục tiêu: Dùng thành thạo các string methods\n\"\"\"\n\n# TODO 1: Cho email = \"  User@Example.COM  \"\n# Chuẩn hóa email: xóa khoảng trắng, chuyển thường\n# In kết quả: \"user@example.com\"\nemail = \"  User@Example.COM  \"\nprint(email.strip().lower())\n\n# TODO 2: Cho sentence = \"hello world python programming\"\n# a) Chuyển thành Title Case: \"Hello World Python Programming\"\n# b) Đếm số lần chữ \"o\" xuất hiện\n# c) Thay \"python\" thành \"PYTHON\"\nsentence = \"hello world python programming\"\nprint(sentence.title())\nprint(sentence.count(\"o\"))\nprint(sentence.replace(\"python\", \"PYTHON\"))\n\n# TODO 3: Nhập họ tên đầy đủ, tách ra họ và tên\n# Ví dụ: \"Nguyễn Văn An\" → Họ: \"Nguyễn\", Tên: \"An\"\n# Gợi ý: dùng split() và indexing\nfull_name = input(\"Nhập họ tên đầy đủ: \").strip().split()\nif full_name:\n    print(f\"Họ: {full_name[0]}, Tên: {full_name[-1]}\")\n\n# TODO 4: Kiểm tra tên file hợp lệ\n# Nhập tên file, kiểm tra có kết thúc bằng .py, .txt, hoặc .csv không\n# Gợi ý: dùng endswith()\nfilename = input(\"Nhập tên file: \").strip()\nprint(filename.endswith((\".py\", \".txt\", \".csv\")))\n\n# TODO 5 (Thử thách): Mã hóa Caesar\n# Nhập chuỗi và số bước dịch (shift)\n# Dịch mỗi ký tự đi shift bước trong bảng chữ cái\n# \"abc\" với shift=3 → \"def\"\nplain = input(\"Nhập chuỗi cần mã hóa: \")\nshift = int(input(\"Nhập số bước dịch: \"))\nencrypted = []\nfor ch in plain:\n    if \"a\" <= ch <= \"z\":\n        encrypted.append(chr((ord(ch) - ord(\"a\") + shift) % 26 + ord(\"a\")))\n    elif \"A\" <= ch <= \"Z\":\n        encrypted.append(chr((ord(ch) - ord(\"A\") + shift) % 26 + ord(\"A\")))\n    else:\n        encrypted.append(ch)\nprint(\"\".join(encrypted))\n",
+        "solution": "\"\"\"\nBài tập 02: Phương thức chuỗi 🛠️\n===================================\nMục tiêu: Dùng thành thạo các string methods\n\"\"\"\n\n# TODO 1: Cho email = \"  User@Example.COM  \"\n# Chuẩn hóa email: xóa khoảng trắng, chuyển thường\n# In kết quả: \"user@example.com\"\nemail = \"  User@Example.COM  \"\nprint(email.strip().lower())\n\n# TODO 2: Cho sentence = \"hello world python programming\"\n# a) Chuyển thành Title Case: \"Hello World Python Programming\"\n# b) Đếm số lần chữ \"o\" xuất hiện\n# c) Thay \"python\" thành \"PYTHON\"\nsentence = \"hello world python programming\"\nprint(sentence.title())\nprint(sentence.count(\"o\"))\nprint(sentence.replace(\"python\", \"PYTHON\"))\n\n# TODO 3: Nhập họ tên đầy đủ, tách ra họ và tên\n# Ví dụ: \"Nguyễn Văn An\" → Họ: \"Nguyễn\", Tên: \"An\"\n# Gợi ý: dùng split() và indexing\nfull_name = input(\"Nhập họ tên đầy đủ: \").strip().split()\nif full_name:\n    print(f\"Họ: {full_name[0]}, Tên: {full_name[-1]}\")\n\n# TODO 4: Kiểm tra tên file hợp lệ\n# Nhập tên file, kiểm tra có kết thúc bằng .py, .txt, hoặc .csv không\n# Gợi ý: dùng endswith()\nfilename = input(\"Nhập tên file: \").strip()\nprint(filename.endswith((\".py\", \".txt\", \".csv\")))\n\n# TODO 5 (Thử thách): Mã hóa Caesar\n# Nhập chuỗi và số bước dịch (shift)\n# Dịch mỗi ký tự đi shift bước trong bảng chữ cái\n# \"abc\" với shift=3 → \"def\"\nplain = input(\"Nhập chuỗi cần mã hóa: \")\nshift = int(input(\"Nhập số bước dịch: \"))\nencrypted = []\nfor ch in plain:\n    if \"a\" <= ch <= \"z\":\n        encrypted.append(chr((ord(ch) - ord(\"a\") + shift) % 26 + ord(\"a\")))\n    elif \"A\" <= ch <= \"Z\":\n        encrypted.append(chr((ord(ch) - ord(\"A\") + shift) % 26 + ord(\"A\")))\n    else:\n        encrypted.append(ch)\nprint(\"\".join(encrypted))\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · f-string",
+        "title": "Bài 03 · Định dạng output với f-string",
+        "desc": "Làm tròn số, căn lề bảng cửu chương, in hóa đơn thẳng hàng và vẽ thanh tiến độ.",
+        "note": "Thử đổi độ rộng cột :>10 thành :>14 trong hóa đơn để thấy hiệu ứng căn lề.",
+        "fallback": "Học sinh An, 20 tuổi, điểm TB: 8.57\n5 x  1 =   5\n...\n5 x 10 =  50\n==============================\nSẢN PHẨM             GIÁ (VNĐ)\n------------------------------\nCà phê                  35,000\nBánh mì                 25,000\nNước suối               10,000\n------------------------------\nTỔNG CỘNG               70,000\n==============================\n[████████░░░░░░░░░░░░] 40%",
+        "starter": "\"\"\"\nBài tập 03: f-string formatting 💅\n====================================\nMục tiêu: Định dạng output đẹp với f-string\n\"\"\"\n\n# TODO 1: Cho ten = \"An\", tuoi = 20, diem = 8.567\n# In ra: \"Học sinh An, 20 tuổi, điểm TB: 8.57\"\n# Gợi ý: dùng :.2f để làm tròn 2 chữ số thập phân\nten = \"An\"\ntuoi = 20\ndiem = 8.567\nprint(f\"Học sinh {ten}, {tuoi} tuổi, điểm TB: {diem:.2f}\")\n\n# TODO 2: In bảng cửu chương 5 với cột thẳng hàng\n# Dùng f-string width: f\"{value:>4}\"\n# 5 x  1 =   5\n# 5 x  2 =  10\n# ...\n# 5 x 10 =  50\nfor i in range(1, 11):\n    print(f\"5 x {i:>2} = {5 * i:>3}\")\n\n# TODO 3: In hóa đơn mua hàng đẹp\n# Dùng f-string để căn lề trái/phải\n# ===========================\n# SẢN PHẨM          GIÁ (VNĐ)\n# ---------------------------\n# Cà phê              35,000\n# Bánh mì             25,000\n# Nước suối            10,000\n# ---------------------------\n# TỔNG CỘNG           70,000\n# ===========================\n# Gợi ý: dùng f\"{name:<20}{price:>10,}\"\nitems = [(\"Cà phê\", 35_000), (\"Bánh mì\", 25_000), (\"Nước suối\", 10_000)]\nprint(\"=\" * 30)\nprint(f\"{'SẢN PHẨM':<20}{'GIÁ (VNĐ)':>10}\")\nprint(\"-\" * 30)\ntotal = 0\nfor name, price in items:\n    total += price\n    print(f\"{name:<20}{price:>10,}\")\nprint(\"-\" * 30)\nprint(f\"{'TỔNG CỘNG':<20}{total:>10,}\")\nprint(\"=\" * 30)\n\n# TODO 4 (Thử thách): Tạo progress bar bằng f-string\n# Nhập phần trăm (0-100)\n# In ra: [████████░░░░░░░░░░░░] 40%\npct = int(input(\"Nhập phần trăm (0-100): \"))\npct = max(0, min(100, pct))\nfilled = pct // 5\nbar = \"█\" * filled + \"░\" * (20 - filled)\nprint(f\"[{bar}] {pct}%\")\n",
+        "solution": "\"\"\"\nBài tập 03: f-string formatting 💅\n====================================\nMục tiêu: Định dạng output đẹp với f-string\n\"\"\"\n\n# TODO 1: Cho ten = \"An\", tuoi = 20, diem = 8.567\n# In ra: \"Học sinh An, 20 tuổi, điểm TB: 8.57\"\n# Gợi ý: dùng :.2f để làm tròn 2 chữ số thập phân\nten = \"An\"\ntuoi = 20\ndiem = 8.567\nprint(f\"Học sinh {ten}, {tuoi} tuổi, điểm TB: {diem:.2f}\")\n\n# TODO 2: In bảng cửu chương 5 với cột thẳng hàng\n# Dùng f-string width: f\"{value:>4}\"\n# 5 x  1 =   5\n# 5 x  2 =  10\n# ...\n# 5 x 10 =  50\nfor i in range(1, 11):\n    print(f\"5 x {i:>2} = {5 * i:>3}\")\n\n# TODO 3: In hóa đơn mua hàng đẹp\n# Dùng f-string để căn lề trái/phải\n# ===========================\n# SẢN PHẨM          GIÁ (VNĐ)\n# ---------------------------\n# Cà phê              35,000\n# Bánh mì             25,000\n# Nước suối            10,000\n# ---------------------------\n# TỔNG CỘNG           70,000\n# ===========================\n# Gợi ý: dùng f\"{name:<20}{price:>10,}\"\nitems = [(\"Cà phê\", 35_000), (\"Bánh mì\", 25_000), (\"Nước suối\", 10_000)]\nprint(\"=\" * 30)\nprint(f\"{'SẢN PHẨM':<20}{'GIÁ (VNĐ)':>10}\")\nprint(\"-\" * 30)\ntotal = 0\nfor name, price in items:\n    total += price\n    print(f\"{name:<20}{price:>10,}\")\nprint(\"-\" * 30)\nprint(f\"{'TỔNG CỘNG':<20}{total:>10,}\")\nprint(\"=\" * 30)\n\n# TODO 4 (Thử thách): Tạo progress bar bằng f-string\n# Nhập phần trăm (0-100)\n# In ra: [████████░░░░░░░░░░░░] 40%\npct = int(input(\"Nhập phần trăm (0-100): \"))\npct = max(0, min(100, pct))\nfilled = pct // 5\nbar = \"█\" * filled + \"░\" * (20 - filled)\nprint(f\"[{bar}] {pct}%\")\n"
+      },
+      {
+        "id": "ex04",
+        "tab": "Bài 04 · Regex",
+        "title": "Bài 04 · Regex mini-lab",
+        "desc": "Dùng re.findall(), re.search() và re.fullmatch() để trích xuất và kiểm tra mã.",
+        "note": "Thử đổi candidate = 'W04' thành 'W4' hoặc 'W041' để xem re.fullmatch trả về False.",
+        "fallback": "['PJ-101', 'PJ-205']\n101\nTrue",
+        "starter": "\"\"\"Exercise 04: a small regular-expression lab.\"\"\"\n\nimport re  # noqa: F401 — learner uses this import to complete the TODOs.\n\ntext = \"Tickets PJ-101 and PJ-205 are open; XX-999 is unrelated.\"\n\n# TODO 1: use re.findall and r\"PJ-\\d{3}\" to extract both course codes.\ncodes: list[str] = re.findall(r\"PJ-\\d{3}\", text)\n\n# TODO 2: use re.search to find the first number sequence.\nmatch = re.search(r\"\\d+\", text)\nfirst_number = match.group(0) if match else None\n\n# TODO 3: use re.fullmatch to validate W followed by exactly two digits.\ncandidate = \"W04\"\nis_week_code = bool(re.fullmatch(r\"W\\d{2}\", candidate))\n\nprint(codes)\nprint(first_number)\nprint(is_week_code)\n",
+        "solution": "\"\"\"Exercise 04: a small regular-expression lab.\"\"\"\n\nimport re  # noqa: F401 — learner uses this import to complete the TODOs.\n\ntext = \"Tickets PJ-101 and PJ-205 are open; XX-999 is unrelated.\"\n\n# TODO 1: use re.findall and r\"PJ-\\d{3}\" to extract both course codes.\ncodes: list[str] = re.findall(r\"PJ-\\d{3}\", text)\n\n# TODO 2: use re.search to find the first number sequence.\nmatch = re.search(r\"\\d+\", text)\nfirst_number = match.group(0) if match else None\n\n# TODO 3: use re.fullmatch to validate W followed by exactly two digits.\ncandidate = \"W04\"\nis_week_code = bool(re.fullmatch(r\"W\\d{2}\", candidate))\n\nprint(codes)\nprint(first_number)\nprint(is_week_code)\n"
+      }
+    ]
+  },
+  {
+    "id": "w05",
+    "num": "05",
+    "group": "Cấu trúc và hàm",
+    "shortTitle": "Tuần 05",
+    "title": "Lists và Tuples",
+    "desc": "Quản lý dữ liệu tuần tự, phân biệt alias và bản sao, đóng gói và mở gói tuple.",
+    "intro": "Hiểu rõ tính khả biến (mutability) của list sẽ giúp bạn tránh rất nhiều lỗi khó tìm về sau.",
+    "dir": "week-05-lists-tuples",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · List CRUD",
+        "title": "Bài 01 · Thêm, sửa, xóa phần tử list",
+        "desc": "Thực hành append(), insert(), cập nhật theo chỉ số, remove() và pop().",
+        "note": "Thử quan sát phần tử cuối thay đổi ra sao trước và sau lệnh pop().",
+        "fallback": "Toán Lý ['Hóa', 'Văn', 'Anh']\nToán cao cấp Lý ['Hóa', 'Văn', 'Anh']\nToán cao cấp Anh ['Hóa']\n['Toán cao cấp', 'Hóa', 'Anh']",
+        "starter": "\"\"\"Exercise 01: list create, read, update and delete.\"\"\"\n\nsubjects = [\"Toán\", \"Văn\", \"Anh\"]\n\n# TODO: append one subject and insert another at index 1.\nsubjects.append(\"Lý\")\nsubjects.insert(1, \"Hóa\")\nprint(subjects[0], subjects[-1], subjects[1:-1])\n\n# TODO: update the first subject.\nsubjects[0] = \"Toán cao cấp\"\nprint(subjects[0], subjects[-1], subjects[1:-1])\n\n# TODO: remove one known subject and pop the last subject.\nsubjects.remove(\"Văn\")\nsubjects.pop()\nprint(subjects[0], subjects[-1], subjects[1:-1])\n\nprint(subjects)\n",
+        "solution": "\"\"\"Exercise 01: list create, read, update and delete.\"\"\"\n\nsubjects = [\"Toán\", \"Văn\", \"Anh\"]\n\n# TODO: append one subject and insert another at index 1.\nsubjects.append(\"Lý\")\nsubjects.insert(1, \"Hóa\")\nprint(subjects[0], subjects[-1], subjects[1:-1])\n\n# TODO: update the first subject.\nsubjects[0] = \"Toán cao cấp\"\nprint(subjects[0], subjects[-1], subjects[1:-1])\n\n# TODO: remove one known subject and pop the last subject.\nsubjects.remove(\"Văn\")\nsubjects.pop()\nprint(subjects[0], subjects[-1], subjects[1:-1])\n\nprint(subjects)\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Alias & Copy",
+        "title": "Bài 02 · Slicing, tham chiếu và bản sao",
+        "desc": "So sánh sự khác nhau giữa gán trực tiếp alias = numbers và sao chép numbers.copy().",
+        "note": "In thêm biến numbers ở dòng cuối để xác nhận numbers cũng có thêm số 7.",
+        "fallback": "[1, 2, 3] [4, 5, 6] [1, 2, 3, 4, 5, 6, 7] [1, 2, 3, 4, 5, 6]",
+        "starter": "\"\"\"Exercise 02: slicing, mutability, alias and copy.\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6]\n\n# TODO: create first_three and last_three using slices.\nfirst_three: list[int] = numbers[:3]\nlast_three: list[int] = numbers[-3:]\n\n# TODO: make alias refer to numbers and copied be a shallow copy.\nalias: list[int] = numbers\ncopied: list[int] = numbers.copy()\n\n# TODO: append through alias and explain which lists change.\nalias.append(7)  # Both `alias` and `numbers` change because they reference the same list; `copied` stays unchanged.\nprint(first_three, last_three, alias, copied)\n",
+        "solution": "\"\"\"Exercise 02: slicing, mutability, alias and copy.\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6]\n\n# TODO: create first_three and last_three using slices.\nfirst_three: list[int] = numbers[:3]\nlast_three: list[int] = numbers[-3:]\n\n# TODO: make alias refer to numbers and copied be a shallow copy.\nalias: list[int] = numbers\ncopied: list[int] = numbers.copy()\n\n# TODO: append through alias and explain which lists change.\nalias.append(7)  # Both `alias` and `numbers` change because they reference the same list; `copied` stays unchanged.\nprint(first_three, last_three, alias, copied)\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Tuples",
+        "title": "Bài 03 · Packing và unpacking tuple",
+        "desc": "Mở gói tọa độ (x, y), tạo tuple hồ sơ và hoán đổi giá trị trên một dòng.",
+        "note": "Thử gán lại profile[0] = 'Khác' để xem lỗi TypeError vì tuple là bất biến.",
+        "fallback": "3 7 ('Vu', 22, 'Python') B A",
+        "starter": "\"\"\"Exercise 03: tuple, packing and unpacking.\"\"\"\n\ncoordinate = (3, 7)\n\n# TODO: unpack coordinate into x and y.\nx, y = coordinate\n\n# TODO: pack name, age and topic into one profile tuple, then unpack it.\nprofile: tuple[str, int, str] = (\"Vu\", 22, \"Python\")\nname, age, topic = profile\n\n# TODO: swap left and right using unpacking.\nleft = \"A\"\nright = \"B\"\nleft, right = right, left\n\nprint(x, y, profile, left, right)\n",
+        "solution": "\"\"\"Exercise 03: tuple, packing and unpacking.\"\"\"\n\ncoordinate = (3, 7)\n\n# TODO: unpack coordinate into x and y.\nx, y = coordinate\n\n# TODO: pack name, age and topic into one profile tuple, then unpack it.\nprofile: tuple[str, int, str] = (\"Vu\", 22, \"Python\")\nname, age, topic = profile\n\n# TODO: swap left and right using unpacking.\nleft = \"A\"\nright = \"B\"\nleft, right = right, left\n\nprint(x, y, profile, left, right)\n"
+      }
+    ]
+  },
+  {
+    "id": "w06",
+    "num": "06",
+    "group": "Cấu trúc và hàm",
+    "shortTitle": "Tuần 06",
+    "title": "Vòng lặp và Comprehensions",
+    "desc": "Lặp rõ ràng với range, enumerate, zip, while/break/continue và list comprehension.",
+    "intro": "Viết vòng lặp gọn gàng, tránh quản lý biến đếm thừa khi Python đã có sẵn enumerate và zip.",
+    "dir": "week-06-loops",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · for/zip",
+        "title": "Bài 01 · Vòng lặp for, enumerate và zip",
+        "desc": "Duyệt dãy số, đánh số thứ tự bắt đầu từ 1 và ghép cặp hai danh sách tương ứng.",
+        "note": "strict=True trong zip() giúp phát hiện ngay nếu hai danh sách lệch độ dài.",
+        "fallback": "1\n2\n3\n4\n5\n1. loops\n2. enumerate\n3. zip\nloops: 7\nenumerate: 8\nzip: 9\n['loops', 'enumerate', 'zip'] [7, 8, 9]",
+        "starter": "\"\"\"Exercise 01: for, range, enumerate and zip.\"\"\"\n\ntopics = [\"loops\", \"enumerate\", \"zip\"]\nscores = [7, 8, 9]\n\n# TODO: print numbers 1 through 5 with range.\nfor n in range(1, 6):\n    print(n)\n\n# TODO: print each topic with a one-based position using enumerate.\nfor idx, topic in enumerate(topics, start=1):\n    print(f\"{idx}. {topic}\")\n\n# TODO: pair topics and scores with zip(..., strict=True).\nfor topic, score in zip(topics, scores, strict=True):\n    print(f\"{topic}: {score}\")\n\nprint(topics, scores)\n",
+        "solution": "\"\"\"Exercise 01: for, range, enumerate and zip.\"\"\"\n\ntopics = [\"loops\", \"enumerate\", \"zip\"]\nscores = [7, 8, 9]\n\n# TODO: print numbers 1 through 5 with range.\nfor n in range(1, 6):\n    print(n)\n\n# TODO: print each topic with a one-based position using enumerate.\nfor idx, topic in enumerate(topics, start=1):\n    print(f\"{idx}. {topic}\")\n\n# TODO: pair topics and scores with zip(..., strict=True).\nfor topic, score in zip(topics, scores, strict=True):\n    print(f\"{topic}: {score}\")\n\nprint(topics, scores)\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · while",
+        "title": "Bài 02 · while, break và continue",
+        "desc": "Đếm ngược với while, bỏ qua bội số của 3 và dừng sớm sau số 8.",
+        "note": "Nếu quên dòng remaining -= 1 trong while thì vòng lặp sẽ chạy vô hạn.",
+        "fallback": "5\n4\n3\n2\n1\n1\n2\n4\n5\n7\n8\n0",
+        "starter": "\"\"\"Exercise 02: while, break and continue.\"\"\"\n\nremaining = 5\n\n# TODO: count down to 1 and update remaining on every pass.\nwhile remaining >= 1:\n    print(remaining)\n    remaining -= 1\n\n# TODO: loop through 1..10, skip multiples of 3 and stop after 8.\nfor n in range(1, 11):\n    if n > 8:\n        break\n    if n % 3 == 0:\n        continue\n    print(n)\n\nprint(remaining)\n",
+        "solution": "\"\"\"Exercise 02: while, break and continue.\"\"\"\n\nremaining = 5\n\n# TODO: count down to 1 and update remaining on every pass.\nwhile remaining >= 1:\n    print(remaining)\n    remaining -= 1\n\n# TODO: loop through 1..10, skip multiples of 3 and stop after 8.\nfor n in range(1, 11):\n    if n > 8:\n        break\n    if n % 3 == 0:\n        continue\n    print(n)\n\nprint(remaining)\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Comprehension",
+        "title": "Bài 03 · List comprehension dễ đọc",
+        "desc": "Tạo danh sách bình phương và lọc số chẵn, sau đó so sánh với vòng lặp thường.",
+        "note": "Chỉ dùng comprehension khi điều kiện đơn giản và đọc trong một ánh nhìn.",
+        "fallback": "[1, 4, 9, 16, 25, 36, 49, 64, 81, 100] [2, 4, 6, 8, 10]",
+        "starter": "\"\"\"Exercise 03: readable list comprehensions.\"\"\"\n\nnumbers = range(1, 11)\n\n# TODO: build squares for all numbers.\nsquares: list[int] = [n ** 2 for n in numbers]\n# TODO: build even_numbers with one filter.\neven_numbers: list[int] = [n for n in numbers if n % 2 == 0]\n# TODO: rewrite one comprehension as a normal loop and compare readability.\neven_loop: list[int] = []\nfor n in numbers:\n    if n % 2 == 0:\n        even_loop.append(n)\n\nprint(squares, even_numbers)\n",
+        "solution": "\"\"\"Exercise 03: readable list comprehensions.\"\"\"\n\nnumbers = range(1, 11)\n\n# TODO: build squares for all numbers.\nsquares: list[int] = [n ** 2 for n in numbers]\n# TODO: build even_numbers with one filter.\neven_numbers: list[int] = [n for n in numbers if n % 2 == 0]\n# TODO: rewrite one comprehension as a normal loop and compare readability.\neven_loop: list[int] = []\nfor n in numbers:\n    if n % 2 == 0:\n        even_loop.append(n)\n\nprint(squares, even_numbers)\n"
+      }
+    ]
+  },
+  {
+    "id": "w07",
+    "num": "07",
+    "group": "Cấu trúc và hàm",
+    "shortTitle": "Tuần 07",
+    "title": "Hàm và phạm vi biến",
+    "desc": "Chia nhỏ vấn đề thành các hàm có return rõ ràng, tham số mặc định và phạm vi local.",
+    "intro": "Hàm tốt nhận dữ liệu qua tham số và trả kết quả bằng return thay vì phụ thuộc biến toàn cục.",
+    "dir": "week-07-functions",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Hàm cơ bản",
+        "title": "Bài 01 · Định nghĩa hàm và return",
+        "desc": "Viết hàm chao(), tinh_dien_tich_hinh_tron() và la_so_chan() có type hints.",
+        "note": "Thử gọi print(chao('An'), la_so_chan(4), tinh_dien_tich_hinh_tron(2)) ở cuối file.",
+        "fallback": "Xin chào An!\n12.566370614359172\nTrue",
+        "starter": "\"\"\"Exercise 01 — Functions and return values.\n\nGoal:\n    Viết các hàm nhỏ và dùng ``return`` thay vì chỉ ``print``.\n\nTODO:\n    1. Hoàn thành ``chao``.\n    2. Hoàn thành ``tinh_dien_tich_hinh_tron``.\n    3. Hoàn thành ``la_so_chan``.\n\nExamples:\n    chao(\"An\") == \"Xin chào An!\"\n    tinh_dien_tich_hinh_tron(0) == 0.0\n    la_so_chan(4) is True\n\nExpected behavior:\n    Mỗi hàm trả về dữ liệu để caller có thể dùng tiếp.\n\nBasic boundary case:\n    Bán kính bằng 0 có diện tích bằng 0.\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex01_basic_func.py\n\"\"\"\n\nimport math\n\n\ndef chao(ten: str) -> str:\n    \"\"\"Trả về lời chào cho ``ten``.\"\"\"\n    return f\"Xin chào {ten}!\"\n\n\ndef tinh_dien_tich_hinh_tron(ban_kinh: float) -> float:\n    \"\"\"Trả về diện tích hình tròn.\"\"\"\n    return math.pi * (ban_kinh ** 2)\n\n\ndef la_so_chan(so: int) -> bool:\n    \"\"\"Trả về True khi ``so`` là số chẵn.\"\"\"\n    return so % 2 == 0\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành các TODO rồi chạy lại file này.\")\n    print(f\"Gợi ý: pi = {math.pi:.3f}\")\n",
+        "solution": "\"\"\"Exercise 01 — Functions and return values.\n\nGoal:\n    Viết các hàm nhỏ và dùng ``return`` thay vì chỉ ``print``.\n\nTODO:\n    1. Hoàn thành ``chao``.\n    2. Hoàn thành ``tinh_dien_tich_hinh_tron``.\n    3. Hoàn thành ``la_so_chan``.\n\nExamples:\n    chao(\"An\") == \"Xin chào An!\"\n    tinh_dien_tich_hinh_tron(0) == 0.0\n    la_so_chan(4) is True\n\nExpected behavior:\n    Mỗi hàm trả về dữ liệu để caller có thể dùng tiếp.\n\nBasic boundary case:\n    Bán kính bằng 0 có diện tích bằng 0.\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex01_basic_func.py\n\"\"\"\n\nimport math\n\n\ndef chao(ten: str) -> str:\n    \"\"\"Trả về lời chào cho ``ten``.\"\"\"\n    return f\"Xin chào {ten}!\"\n\n\ndef tinh_dien_tich_hinh_tron(ban_kinh: float) -> float:\n    \"\"\"Trả về diện tích hình tròn.\"\"\"\n    return math.pi * (ban_kinh ** 2)\n\n\ndef la_so_chan(so: int) -> bool:\n    \"\"\"Trả về True khi ``so`` là số chẵn.\"\"\"\n    return so % 2 == 0\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành các TODO rồi chạy lại file này.\")\n    print(f\"Gợi ý: pi = {math.pi:.3f}\")\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Tham số",
+        "title": "Bài 02 · Tham số mặc định và ghép hàm",
+        "desc": "Tách luồng tính hóa đơn thành các hàm nhỏ rồi kết hợp trong tao_hoa_don().",
+        "note": "Thử gọi tao_hoa_don(25_000, -2, 10) để kiểm tra trường hợp biên số lượng âm.",
+        "fallback": "Tôi là An, 18 tuổi.\nTổng tiền: 45,000 VNĐ",
+        "starter": "\"\"\"Exercise 02 — Parameters, defaults and decomposition.\n\nGoal:\n    Dùng default parameter và ghép nhiều hàm nhỏ thành một luồng tính hóa đơn.\n\nTODO:\n    Hoàn thành bốn hàm bên dưới theo thứ tự.\n\nExamples:\n    gioi_thieu(\"An\") == \"Tôi là An, 18 tuổi.\"\n    tinh_tam_tinh(25_000, 2) == 50_000\n    ap_dung_giam_gia(100_000, 10) == 90_000\n\nExpected behavior:\n    ``tao_hoa_don`` dùng kết quả từ các hàm tính toán và định dạng.\n\nBasic invalid case:\n    Số lượng không dương tạo tạm tính bằng 0.\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex02_params.py\n\"\"\"\n\n\ndef gioi_thieu(ten: str, tuoi: int = 18) -> str:\n    \"\"\"Trả về một câu giới thiệu ngắn.\"\"\"\n    return f\"Tôi là {ten}, {tuoi} tuổi.\"\n\n\ndef tinh_tam_tinh(gia: float, so_luong: int) -> float:\n    \"\"\"Tính tạm tính; trả về 0 nếu số lượng không dương.\"\"\"\n    if so_luong <= 0:\n        return 0\n    return gia * so_luong\n\n\ndef ap_dung_giam_gia(tam_tinh: float, phan_tram: float = 0) -> float:\n    \"\"\"Trả về số tiền sau giảm giá.\"\"\"\n    return tam_tinh * (1 - phan_tram / 100)\n\n\ndef tao_hoa_don(gia: float, so_luong: int, phan_tram: float = 0) -> str:\n    \"\"\"Ghép các bước nhỏ và trả về dòng tổng tiền.\"\"\"\n    tam_tinh = tinh_tam_tinh(gia, so_luong)\n    tong_tien = ap_dung_giam_gia(tam_tinh, phan_tram)\n    return f\"Tổng tiền: {tong_tien:,.0f} VNĐ\"\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành các TODO rồi thử tao_hoa_don(25_000, 2, 10).\")\n",
+        "solution": "\"\"\"Exercise 02 — Parameters, defaults and decomposition.\n\nGoal:\n    Dùng default parameter và ghép nhiều hàm nhỏ thành một luồng tính hóa đơn.\n\nTODO:\n    Hoàn thành bốn hàm bên dưới theo thứ tự.\n\nExamples:\n    gioi_thieu(\"An\") == \"Tôi là An, 18 tuổi.\"\n    tinh_tam_tinh(25_000, 2) == 50_000\n    ap_dung_giam_gia(100_000, 10) == 90_000\n\nExpected behavior:\n    ``tao_hoa_don`` dùng kết quả từ các hàm tính toán và định dạng.\n\nBasic invalid case:\n    Số lượng không dương tạo tạm tính bằng 0.\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex02_params.py\n\"\"\"\n\n\ndef gioi_thieu(ten: str, tuoi: int = 18) -> str:\n    \"\"\"Trả về một câu giới thiệu ngắn.\"\"\"\n    return f\"Tôi là {ten}, {tuoi} tuổi.\"\n\n\ndef tinh_tam_tinh(gia: float, so_luong: int) -> float:\n    \"\"\"Tính tạm tính; trả về 0 nếu số lượng không dương.\"\"\"\n    if so_luong <= 0:\n        return 0\n    return gia * so_luong\n\n\ndef ap_dung_giam_gia(tam_tinh: float, phan_tram: float = 0) -> float:\n    \"\"\"Trả về số tiền sau giảm giá.\"\"\"\n    return tam_tinh * (1 - phan_tram / 100)\n\n\ndef tao_hoa_don(gia: float, so_luong: int, phan_tram: float = 0) -> str:\n    \"\"\"Ghép các bước nhỏ và trả về dòng tổng tiền.\"\"\"\n    tam_tinh = tinh_tam_tinh(gia, so_luong)\n    tong_tien = ap_dung_giam_gia(tam_tinh, phan_tram)\n    return f\"Tổng tiền: {tong_tien:,.0f} VNĐ\"\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành các TODO rồi thử tao_hoa_don(25_000, 2, 10).\")\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Scope",
+        "title": "Bài 03 · Phạm vi cục bộ (local scope)",
+        "desc": "Quản lý danh sách ghi chú bằng cách truyền tham số thay vì dùng biến global.",
+        "note": "Thử truyền chuỗi chỉ có dấu cách '   ' vào them_ghi_chu() và xem giá trị trả về.",
+        "fallback": "True\nFalse\n['Học return']\n1",
+        "starter": "\"\"\"Exercise 03 — Local scope and avoiding unnecessary global state.\n\nGoal:\n    Truyền dữ liệu qua parameter thay vì để hàm phụ thuộc vào biến global.\n\nTODO:\n    1. Hoàn thành ``them_ghi_chu``.\n    2. Hoàn thành ``tim_ghi_chu``.\n    3. Hoàn thành ``dem_ghi_chu``.\n\nExamples:\n    notes = []\n    them_ghi_chu(notes, \"Học return\")\n    dem_ghi_chu(notes) == 1\n\nExpected behavior:\n    Các hàm chỉ dùng list được caller truyền vào; không tạo global notebook.\n\nBasic invalid case:\n    Ghi chú chỉ chứa khoảng trắng không được thêm vào list.\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex03_scope.py\n\"\"\"\n\n\ndef them_ghi_chu(danh_sach: list[str], noi_dung: str) -> bool:\n    \"\"\"Thêm ghi chú hợp lệ và báo thao tác có thành công hay không.\"\"\"\n    cleaned = noi_dung.strip()\n    if not cleaned:\n        return False\n    danh_sach.append(cleaned)\n    return True\n\n\ndef tim_ghi_chu(danh_sach: list[str], tu_khoa: str) -> list[str]:\n    \"\"\"Trả về các ghi chú chứa từ khóa, không phân biệt hoa thường.\"\"\"\n    keyword = tu_khoa.lower()\n    result = [note for note in danh_sach if keyword in note.lower()]\n    return result\n\n\ndef dem_ghi_chu(danh_sach: list[str]) -> int:\n    \"\"\"Trả về số ghi chú trong list được truyền vào.\"\"\"\n    return len(danh_sach)\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành TODO và thử các hàm với một list local trong main.\")\n",
+        "solution": "\"\"\"Exercise 03 — Local scope and avoiding unnecessary global state.\n\nGoal:\n    Truyền dữ liệu qua parameter thay vì để hàm phụ thuộc vào biến global.\n\nTODO:\n    1. Hoàn thành ``them_ghi_chu``.\n    2. Hoàn thành ``tim_ghi_chu``.\n    3. Hoàn thành ``dem_ghi_chu``.\n\nExamples:\n    notes = []\n    them_ghi_chu(notes, \"Học return\")\n    dem_ghi_chu(notes) == 1\n\nExpected behavior:\n    Các hàm chỉ dùng list được caller truyền vào; không tạo global notebook.\n\nBasic invalid case:\n    Ghi chú chỉ chứa khoảng trắng không được thêm vào list.\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex03_scope.py\n\"\"\"\n\n\ndef them_ghi_chu(danh_sach: list[str], noi_dung: str) -> bool:\n    \"\"\"Thêm ghi chú hợp lệ và báo thao tác có thành công hay không.\"\"\"\n    cleaned = noi_dung.strip()\n    if not cleaned:\n        return False\n    danh_sach.append(cleaned)\n    return True\n\n\ndef tim_ghi_chu(danh_sach: list[str], tu_khoa: str) -> list[str]:\n    \"\"\"Trả về các ghi chú chứa từ khóa, không phân biệt hoa thường.\"\"\"\n    keyword = tu_khoa.lower()\n    result = [note for note in danh_sach if keyword in note.lower()]\n    return result\n\n\ndef dem_ghi_chu(danh_sach: list[str]) -> int:\n    \"\"\"Trả về số ghi chú trong list được truyền vào.\"\"\"\n    return len(danh_sach)\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành TODO và thử các hàm với một list local trong main.\")\n"
+      },
+      {
+        "id": "ex04",
+        "tab": "Bài 04 · Quyết định",
+        "title": "Bài 04 · Hàm ra quyết định đơn giản",
+        "desc": "Chuyển đổi trạng thái danger/opportunity/neutral sang hành động tương ứng.",
+        "note": "Thử gọi choose_action('') hoặc choose_action('unknown') — kết quả luôn an toàn là 'wait'.",
+        "fallback": "danger -> defend\nopportunity -> advance\nneutral -> wait",
+        "starter": "\"\"\"Exercise 04 — a deterministic decision function.\n\nCOURSE TEACHING MODEL\nNOT VUACOC RUNTIME CONTRACT\n\nGoal:\n    Biến một state dạng chuỗi thành một action bằng function đơn giản.\n\nTODO:\n    Hoàn thành ``choose_action`` với tối đa ba rule dễ giải thích.\n\nExamples and expected behavior:\n    \"danger\" -> \"defend\"\n    \"opportunity\" -> \"advance\"\n    \"neutral\" -> \"wait\"\n\nBasic invalid case:\n    State không biết hoặc chuỗi rỗng cũng trả về \"wait\".\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex04_decision_function.py\n\"\"\"\n\n\ndef choose_action(state: str) -> str:\n    \"\"\"Return a deterministic teaching action for ``state``.\"\"\"\n    if state == \"danger\":\n        return \"defend\"\n    if state == \"opportunity\":\n        return \"advance\"\n    return \"wait\"\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành TODO rồi thử danger, opportunity, neutral và chuỗi rỗng.\")\n",
+        "solution": "\"\"\"Exercise 04 — a deterministic decision function.\n\nCOURSE TEACHING MODEL\nNOT VUACOC RUNTIME CONTRACT\n\nGoal:\n    Biến một state dạng chuỗi thành một action bằng function đơn giản.\n\nTODO:\n    Hoàn thành ``choose_action`` với tối đa ba rule dễ giải thích.\n\nExamples and expected behavior:\n    \"danger\" -> \"defend\"\n    \"opportunity\" -> \"advance\"\n    \"neutral\" -> \"wait\"\n\nBasic invalid case:\n    State không biết hoặc chuỗi rỗng cũng trả về \"wait\".\n\nSelf-check command:\n    python weeks/week-07-functions/exercises/ex04_decision_function.py\n\"\"\"\n\n\ndef choose_action(state: str) -> str:\n    \"\"\"Return a deterministic teaching action for ``state``.\"\"\"\n    if state == \"danger\":\n        return \"defend\"\n    if state == \"opportunity\":\n        return \"advance\"\n    return \"wait\"\n\n\nif __name__ == \"__main__\":\n    print(\"Hoàn thành TODO rồi thử danger, opportunity, neutral và chuỗi rỗng.\")\n"
+      }
+    ]
+  },
+  {
+    "id": "w08",
+    "num": "08",
+    "group": "Cấu trúc và hàm",
+    "shortTitle": "Tuần 08",
+    "title": "Dictionaries và Sets",
+    "desc": "Mô hình hóa dữ liệu dạng cặp khóa–giá trị, xử lý dict lồng nhau và phép toán tập hợp.",
+    "intro": "Sử dụng đúng dict và set giúp tra cứu nhanh và giữ code sáng sủa khi dữ liệu phức tạp hơn.",
+    "dir": "week-08-dicts-sets",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Dicts",
+        "title": "Bài 01 · Đọc, cập nhật và đếm tần suất",
+        "desc": "Sao chép dict trước khi cập nhật, tính trung bình an toàn và đếm ký tự bằng .get().",
+        "note": "Thử truyền {} vào diem_trung_binh({}) để xác nhận hàm không bị lỗi chia cho 0.",
+        "fallback": "{'Toán': 8.0, 'Văn': 8.0, 'Anh': 9.0}\n8.0\n{'h': 1, 'e': 1, 'l': 2, 'o': 1}",
+        "starter": "\"\"\"Exercise 01: đọc, cập nhật và duyệt dictionary.\"\"\"\n\n\ndef cap_nhat_diem(\n    scores: dict[str, float], subject: str, score: float\n) -> dict[str, float]:\n    \"\"\"Trả một dict mới có điểm được thêm hoặc cập nhật.\"\"\"\n    updated = scores.copy()\n    updated[subject] = score\n    return updated\n\n\ndef diem_trung_binh(scores: dict[str, float]) -> float:\n    \"\"\"Trả điểm trung bình, hoặc 0.0 nếu dict rỗng.\"\"\"\n    if not scores:\n        return 0.0\n    return sum(scores.values()) / len(scores)\n\n\ndef dem_tan_suat(text: str) -> dict[str, int]:\n    \"\"\"Đếm tần suất ký tự, bỏ qua khoảng trắng.\"\"\"\n    counts: dict[str, int] = {}\n    for ch in text:\n        if ch == \" \":\n            continue\n        counts[ch] = counts.get(ch, 0) + 1\n    return counts\n\n\ndef main() -> None:\n    \"\"\"Chạy starter với data mẫu.\"\"\"\n    scores = {\"Toán\": 8.0, \"Văn\": 7.0, \"Anh\": 9.0}\n    print(cap_nhat_diem(scores, \"Văn\", 8.0))\n    print(diem_trung_binh(scores))\n    print(dem_tan_suat(\"hello\"))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solution": "\"\"\"Exercise 01: đọc, cập nhật và duyệt dictionary.\"\"\"\n\n\ndef cap_nhat_diem(\n    scores: dict[str, float], subject: str, score: float\n) -> dict[str, float]:\n    \"\"\"Trả một dict mới có điểm được thêm hoặc cập nhật.\"\"\"\n    updated = scores.copy()\n    updated[subject] = score\n    return updated\n\n\ndef diem_trung_binh(scores: dict[str, float]) -> float:\n    \"\"\"Trả điểm trung bình, hoặc 0.0 nếu dict rỗng.\"\"\"\n    if not scores:\n        return 0.0\n    return sum(scores.values()) / len(scores)\n\n\ndef dem_tan_suat(text: str) -> dict[str, int]:\n    \"\"\"Đếm tần suất ký tự, bỏ qua khoảng trắng.\"\"\"\n    counts: dict[str, int] = {}\n    for ch in text:\n        if ch == \" \":\n            continue\n        counts[ch] = counts.get(ch, 0) + 1\n    return counts\n\n\ndef main() -> None:\n    \"\"\"Chạy starter với data mẫu.\"\"\"\n    scores = {\"Toán\": 8.0, \"Văn\": 7.0, \"Anh\": 9.0}\n    print(cap_nhat_diem(scores, \"Văn\", 8.0))\n    print(diem_trung_binh(scores))\n    print(dem_tan_suat(\"hello\"))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Dict lồng nhau",
+        "title": "Bài 02 · Xử lý dữ liệu lồng nhau",
+        "desc": "Tính điểm trung bình lớp, tìm học sinh giỏi nhất và tính tổng giá trị kho hàng.",
+        "note": "Tái sử dụng hàm diem_trung_binh() bên trong hoc_sinh_tot_nhat() giúp tránh lặp code.",
+        "fallback": "An",
+        "starter": "\"\"\"Exercise 02: đọc và biến đổi nested data.\"\"\"\n\n\ndef diem_trung_binh(student: dict[str, object]) -> float:\n    \"\"\"Tính trung bình list scores trong một student model.\"\"\"\n    scores = student.get(\"scores\", [])\n    if not scores:\n        return 0.0\n    return sum(scores) / len(scores)  # type: ignore[arg-type]\n\n\ndef hoc_sinh_tot_nhat(classroom: dict[str, dict[str, object]]) -> str:\n    \"\"\"Trả tên learner có điểm trung bình cao nhất.\"\"\"\n    if not classroom:\n        return \"\"\n    best_name = \"\"\n    best_avg = -1.0\n    for name, student in classroom.items():\n        avg = diem_trung_binh(student)\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\n\ndef tong_gia_tri_kho(products: dict[str, dict[str, object]]) -> float:\n    \"\"\"Tính tổng price nhân quantity của mọi product.\"\"\"\n    total = 0.0\n    for product in products.values():\n        total += float(product.get(\"price\", 0)) * int(product.get(\"quantity\", 0))  # type: ignore[arg-type]\n    return total\n\n\ndef main() -> None:\n    \"\"\"Chạy starter với một classroom nhỏ.\"\"\"\n    classroom = {\n        \"An\": {\"age\": 20, \"scores\": [8, 9, 7]},\n        \"Bình\": {\"age\": 21, \"scores\": [7, 6, 8]},\n    }\n    print(hoc_sinh_tot_nhat(classroom))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solution": "\"\"\"Exercise 02: đọc và biến đổi nested data.\"\"\"\n\n\ndef diem_trung_binh(student: dict[str, object]) -> float:\n    \"\"\"Tính trung bình list scores trong một student model.\"\"\"\n    scores = student.get(\"scores\", [])\n    if not scores:\n        return 0.0\n    return sum(scores) / len(scores)  # type: ignore[arg-type]\n\n\ndef hoc_sinh_tot_nhat(classroom: dict[str, dict[str, object]]) -> str:\n    \"\"\"Trả tên learner có điểm trung bình cao nhất.\"\"\"\n    if not classroom:\n        return \"\"\n    best_name = \"\"\n    best_avg = -1.0\n    for name, student in classroom.items():\n        avg = diem_trung_binh(student)\n        if avg > best_avg:\n            best_avg = avg\n            best_name = name\n    return best_name\n\n\ndef tong_gia_tri_kho(products: dict[str, dict[str, object]]) -> float:\n    \"\"\"Tính tổng price nhân quantity của mọi product.\"\"\"\n    total = 0.0\n    for product in products.values():\n        total += float(product.get(\"price\", 0)) * int(product.get(\"quantity\", 0))  # type: ignore[arg-type]\n    return total\n\n\ndef main() -> None:\n    \"\"\"Chạy starter với một classroom nhỏ.\"\"\"\n    classroom = {\n        \"An\": {\"age\": 20, \"scores\": [8, 9, 7]},\n        \"Bình\": {\"age\": 21, \"scores\": [7, 6, 8]},\n    }\n    print(hoc_sinh_tot_nhat(classroom))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Sets",
+        "title": "Bài 03 · Phép toán tập hợp",
+        "desc": "Dùng giao (&), hợp (|), hiệu (-), loại trùng giữ thứ tự và kiểm tra anagram.",
+        "note": "Thử gọi la_anagram('Dormitory', 'Dirty room') sau khi chuẩn hóa khoảng trắng.",
+        "fallback": "['dict', 'set']",
+        "starter": "\"\"\"Exercise 03: uniqueness, membership và set operations.\"\"\"\n\n\ndef phan_tich_mon_hoc(\n    semester_one: set[str], semester_two: set[str]\n) -> dict[str, set[str]]:\n    \"\"\"Trả các nhóm common, only_one, only_two và all.\"\"\"\n    return {\n        \"common\": semester_one & semester_two,\n        \"only_one\": semester_one - semester_two,\n        \"only_two\": semester_two - semester_one,\n        \"all\": semester_one | semester_two,\n    }\n\n\ndef loai_trung_giu_thu_tu(words: list[str]) -> list[str]:\n    \"\"\"Loại từ trùng nhưng giữ thứ tự xuất hiện đầu tiên.\"\"\"\n    seen: set[str] = set()\n    result: list[str] = []\n    for word in words:\n        if word not in seen:\n            seen.add(word)\n            result.append(word)\n    return result\n\n\ndef tu_chung(first: str, second: str) -> set[str]:\n    \"\"\"Trả các từ lowercase xuất hiện trong cả hai câu.\"\"\"\n    words_one = set(first.lower().split())\n    words_two = set(second.lower().split())\n    return words_one & words_two\n\n\ndef la_anagram(first: str, second: str) -> bool:\n    \"\"\"Kiểm tra hai chuỗi có cùng ký tự và số lần xuất hiện.\"\"\"\n    norm_one = sorted(first.replace(\" \", \"\").lower())\n    norm_two = sorted(second.replace(\" \", \"\").lower())\n    return norm_one == norm_two\n\n\nif __name__ == \"__main__\":\n    print(loai_trung_giu_thu_tu([\"dict\", \"set\", \"dict\"]))\n",
+        "solution": "\"\"\"Exercise 03: uniqueness, membership và set operations.\"\"\"\n\n\ndef phan_tich_mon_hoc(\n    semester_one: set[str], semester_two: set[str]\n) -> dict[str, set[str]]:\n    \"\"\"Trả các nhóm common, only_one, only_two và all.\"\"\"\n    return {\n        \"common\": semester_one & semester_two,\n        \"only_one\": semester_one - semester_two,\n        \"only_two\": semester_two - semester_one,\n        \"all\": semester_one | semester_two,\n    }\n\n\ndef loai_trung_giu_thu_tu(words: list[str]) -> list[str]:\n    \"\"\"Loại từ trùng nhưng giữ thứ tự xuất hiện đầu tiên.\"\"\"\n    seen: set[str] = set()\n    result: list[str] = []\n    for word in words:\n        if word not in seen:\n            seen.add(word)\n            result.append(word)\n    return result\n\n\ndef tu_chung(first: str, second: str) -> set[str]:\n    \"\"\"Trả các từ lowercase xuất hiện trong cả hai câu.\"\"\"\n    words_one = set(first.lower().split())\n    words_two = set(second.lower().split())\n    return words_one & words_two\n\n\ndef la_anagram(first: str, second: str) -> bool:\n    \"\"\"Kiểm tra hai chuỗi có cùng ký tự và số lần xuất hiện.\"\"\"\n    norm_one = sorted(first.replace(\" \", \"\").lower())\n    norm_two = sorted(second.replace(\" \", \"\").lower())\n    return norm_one == norm_two\n\n\nif __name__ == \"__main__\":\n    print(loai_trung_giu_thu_tu([\"dict\", \"set\", \"dict\"]))\n"
+      },
+      {
+        "id": "ex04",
+        "tab": "Bài 04 · Heuristic",
+        "title": "Bài 04 · Trạng thái bot → hành động",
+        "desc": "Đọc position và goal từ dict bằng .get() rồi chọn hướng đi phù hợp.",
+        "note": "Thử đổi position = 4 và goal = 4 để kiểm tra bot đứng yên 'wait'.",
+        "fallback": "COURSE TEACHING MODEL\nNOT VUACOC PRODUCTION CONTRACT\naction=right, legal=True",
+        "starter": "\"\"\"Exercise 04: structured course-local state → heuristic action.\"\"\"\n\nLOCAL_ACTIONS = {\"left\", \"right\", \"wait\"}\n\n\ndef choose_action(state: dict[str, int]) -> str:\n    \"\"\"Chọn một action local bằng 2–4 rules dễ giải thích.\"\"\"\n    position = state.get(\"position\", 0)\n    goal = state.get(\"goal\", 0)\n    if position == goal:\n        return \"wait\"\n    if position < goal:\n        return \"right\"\n    return \"left\"\n\n\ndef main() -> None:\n    \"\"\"Chạy một teaching state; không phải production contract.\"\"\"\n    state = {\n        \"turn\": 1,\n        \"max_turns\": 6,\n        \"position\": 0,\n        \"opponent_position\": 4,\n        \"goal\": 4,\n        \"min_position\": 0,\n        \"max_position\": 4,\n    }\n    action = choose_action(state)\n    print(\"COURSE TEACHING MODEL\")\n    print(\"NOT VUACOC PRODUCTION CONTRACT\")\n    print(f\"action={action}, legal={action in LOCAL_ACTIONS}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solution": "\"\"\"Exercise 04: structured course-local state → heuristic action.\"\"\"\n\nLOCAL_ACTIONS = {\"left\", \"right\", \"wait\"}\n\n\ndef choose_action(state: dict[str, int]) -> str:\n    \"\"\"Chọn một action local bằng 2–4 rules dễ giải thích.\"\"\"\n    position = state.get(\"position\", 0)\n    goal = state.get(\"goal\", 0)\n    if position == goal:\n        return \"wait\"\n    if position < goal:\n        return \"right\"\n    return \"left\"\n\n\ndef main() -> None:\n    \"\"\"Chạy một teaching state; không phải production contract.\"\"\"\n    state = {\n        \"turn\": 1,\n        \"max_turns\": 6,\n        \"position\": 0,\n        \"opponent_position\": 4,\n        \"goal\": 4,\n        \"min_position\": 0,\n        \"max_position\": 4,\n    }\n    action = choose_action(state)\n    print(\"COURSE TEACHING MODEL\")\n    print(\"NOT VUACOC PRODUCTION CONTRACT\")\n    print(f\"action={action}, legal={action in LOCAL_ACTIONS}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      }
+    ]
+  },
+  {
+    "id": "w09",
+    "num": "09",
+    "group": "Cấu trúc và hàm",
+    "shortTitle": "Tuần 09",
+    "title": "Đồ án giữa kỳ",
+    "desc": "Tổng hợp kiến thức từ Tuần 01 đến Tuần 08 thành một chương trình console hoàn chỉnh.",
+    "intro": "Tuần này không có bài tập lẻ mà tập trung vào việc phân rã vấn đề, tổ chức hàm và kiểm chứng kết quả.",
+    "dir": "week-09-midterm-project",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Khung dự án",
+        "title": "Bài 01 · Kiểm thử khung chương trình giữa kỳ",
+        "desc": "Phác thảo menu vòng lặp, lưu trữ dữ liệu bằng list/dict và tách hàm xử lý riêng.",
+        "starter": "# Khung đồ án giữa kỳ: Quản lý công việc học tập\ndef add_task(tasks: list[dict[str, object]], title: str) -> None:\n    title = title.strip()\n    if title:\n        tasks.append({\"title\": title, \"done\": False})\n\n\ndef complete_task(tasks: list[dict[str, object]], index: int) -> bool:\n    if 0 <= index < len(tasks):\n        tasks[index][\"done\"] = True\n        return True\n    return False\n\n\ntasks: list[dict[str, object]] = []\nadd_task(tasks, \"Ôn lại dict và set\")\nadd_task(tasks, \"Viết README cho dự án\")\ncomplete_task(tasks, 0)\nfor i, task in enumerate(tasks, start=1):\n    status = \"Đã xong\" if task[\"done\"] else \"Đang làm\"\n    print(f\"{i}. [{status}] {task['title']}\")\n",
+        "solution": "# Khung đồ án giữa kỳ: Quản lý công việc học tập\ndef add_task(tasks: list[dict[str, object]], title: str) -> None:\n    title = title.strip()\n    if title:\n        tasks.append({\"title\": title, \"done\": False})\n\n\ndef complete_task(tasks: list[dict[str, object]], index: int) -> bool:\n    if 0 <= index < len(tasks):\n        tasks[index][\"done\"] = True\n        return True\n    return False\n\n\ntasks: list[dict[str, object]] = []\nadd_task(tasks, \"Ôn lại dict và set\")\nadd_task(tasks, \"Viết README cho dự án\")\ncomplete_task(tasks, 0)\nfor i, task in enumerate(tasks, start=1):\n    status = \"Đã xong\" if task[\"done\"] else \"Đang làm\"\n    print(f\"{i}. [{status}] {task['title']}\")\n",
+        "note": "Thử thêm hàm xóa công việc hoặc lọc ra danh sách các việc chưa hoàn thành.",
+        "fallback": "1. [Đã xong] Ôn lại dict và set\n2. [Đang làm] Viết README cho dự án"
+      }
+    ]
+  },
+  {
+    "id": "w10",
+    "num": "10",
+    "group": "Thực chiến và OOP",
+    "shortTitle": "Tuần 10",
+    "title": "Đọc và ghi tệp",
+    "desc": "Làm việc với pathlib, file văn bản UTF-8, định dạng CSV và JSON.",
+    "intro": "Giúp chương trình lưu trữ dữ liệu bền vững sau khi tắt thay vì chỉ giữ trong bộ nhớ tạm.",
+    "dir": "week-10-files-io",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · TXT",
+        "title": "Bài 01 · Đọc ghi văn bản với pathlib",
+        "desc": "Tạo thư mục cha an toàn, ghi tệp UTF-8 và đọc lại từng dòng có đánh số.",
+        "note": "Luôn ghi rõ encoding='utf-8' để tránh lỗi hiển thị tiếng Việt trên Windows.",
+        "fallback": "1: Dòng thứ nhất\n2: Dòng thứ hai",
+        "starter": "\"\"\"Exercise 01: pathlib and UTF-8 text.\"\"\"\n\nfrom pathlib import Path\n\nWEEK_ROOT = Path(__file__).resolve().parents[1]\npath = WEEK_ROOT / \".learner-output\" / \"week10.txt\"\n# TODO: tạo thư mục cha.\npath.parent.mkdir(parents=True, exist_ok=True)\n# TODO: ghi hai dòng với encoding=\"utf-8\".\npath.write_text(\"Dòng thứ nhất\\nDòng thứ hai\\n\", encoding=\"utf-8\")\n# TODO: đọc text và in từng dòng với số thứ tự bắt đầu từ 1.\nfor idx, line in enumerate(path.read_text(encoding=\"utf-8\").splitlines(), start=1):\n    print(f\"{idx}: {line}\")\nprint(path)\n",
+        "solution": "\"\"\"Exercise 01: pathlib and UTF-8 text.\"\"\"\n\nfrom pathlib import Path\n\nWEEK_ROOT = Path(__file__).resolve().parents[1]\npath = WEEK_ROOT / \".learner-output\" / \"week10.txt\"\n# TODO: tạo thư mục cha.\npath.parent.mkdir(parents=True, exist_ok=True)\n# TODO: ghi hai dòng với encoding=\"utf-8\".\npath.write_text(\"Dòng thứ nhất\\nDòng thứ hai\\n\", encoding=\"utf-8\")\n# TODO: đọc text và in từng dòng với số thứ tự bắt đầu từ 1.\nfor idx, line in enumerate(path.read_text(encoding=\"utf-8\").splitlines(), start=1):\n    print(f\"{idx}: {line}\")\nprint(path)\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · CSV",
+        "title": "Bài 02 · Lưu bảng dữ liệu CSV",
+        "desc": "Dùng csv.DictWriter và csv.DictReader để xuất và nạp lại dữ liệu dạng bảng.",
+        "note": "Tham số newline='' khi mở file CSV giúp tránh bị chèn dòng trắng thừa.",
+        "fallback": "[{'bot': 'student', 'wins': '2'}, {'bot': 'wait', 'wins': '0'}]",
+        "starter": "\"\"\"Exercise 02: CSV match summary.\"\"\"\n\nimport csv\nfrom pathlib import Path\n\nWEEK_ROOT = Path(__file__).resolve().parents[1]\npath = WEEK_ROOT / \".learner-output\" / \"match_summary.csv\"\nrows = [{\"bot\": \"student\", \"wins\": 2}, {\"bot\": \"wait\", \"wins\": 0}]\n# TODO: tạo thư mục cha trước khi mở file.\npath.parent.mkdir(parents=True, exist_ok=True)\n# TODO: ghi header và rows bằng csv.DictWriter.\nwith path.open(\"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"bot\", \"wins\"])\n    writer.writeheader()\n    writer.writerows(rows)\n# TODO: tải rows bằng csv.DictReader rồi in kết quả.\nwith path.open(\"r\", newline=\"\", encoding=\"utf-8\") as f:\n    loaded = list(csv.DictReader(f))\nprint(loaded)\n",
+        "solution": "\"\"\"Exercise 02: CSV match summary.\"\"\"\n\nimport csv\nfrom pathlib import Path\n\nWEEK_ROOT = Path(__file__).resolve().parents[1]\npath = WEEK_ROOT / \".learner-output\" / \"match_summary.csv\"\nrows = [{\"bot\": \"student\", \"wins\": 2}, {\"bot\": \"wait\", \"wins\": 0}]\n# TODO: tạo thư mục cha trước khi mở file.\npath.parent.mkdir(parents=True, exist_ok=True)\n# TODO: ghi header và rows bằng csv.DictWriter.\nwith path.open(\"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"bot\", \"wins\"])\n    writer.writeheader()\n    writer.writerows(rows)\n# TODO: tải rows bằng csv.DictReader rồi in kết quả.\nwith path.open(\"r\", newline=\"\", encoding=\"utf-8\") as f:\n    loaded = list(csv.DictReader(f))\nprint(loaded)\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · JSON",
+        "title": "Bài 03 · Đọc ghi dữ liệu JSON",
+        "desc": "Lưu cấu trúc lồng nhau với ensure_ascii=False, indent=2 và kiểm tra lại nhãn dữ liệu.",
+        "note": "Dùng json.dumps(..., ensure_ascii=False) để giữ nguyên dấu tiếng Việt khi xem file.",
+        "fallback": "[]",
+        "starter": "\"\"\"Exercise 03: JSON-compatible replay data.\"\"\"\n\nimport json\nfrom pathlib import Path\n\nWEEK_ROOT = Path(__file__).resolve().parents[1]\npath = WEEK_ROOT / \".learner-output\" / \"replay.json\"\nreplay = {\n    \"format\": \"COURSE LOCAL FORMAT\",\n    \"production_compatibility\": \"NOT VUACOC PRODUCTION FORMAT\",\n    \"turns\": [],\n}\n# TODO: tạo thư mục cha trước khi ghi file.\npath.parent.mkdir(parents=True, exist_ok=True)\n# TODO: lưu replay với ensure_ascii=False và indent=2.\npath.write_text(json.dumps(replay, ensure_ascii=False, indent=2), encoding=\"utf-8\")\n# TODO: tải lại và kiểm tra cả hai nhãn trước khi đọc turns.\nloaded = json.loads(path.read_text(encoding=\"utf-8\"))\nassert loaded.get(\"format\") == \"COURSE LOCAL FORMAT\"\nassert loaded.get(\"production_compatibility\") == \"NOT VUACOC PRODUCTION FORMAT\"\nprint(loaded[\"turns\"])\n",
+        "solution": "\"\"\"Exercise 03: JSON-compatible replay data.\"\"\"\n\nimport json\nfrom pathlib import Path\n\nWEEK_ROOT = Path(__file__).resolve().parents[1]\npath = WEEK_ROOT / \".learner-output\" / \"replay.json\"\nreplay = {\n    \"format\": \"COURSE LOCAL FORMAT\",\n    \"production_compatibility\": \"NOT VUACOC PRODUCTION FORMAT\",\n    \"turns\": [],\n}\n# TODO: tạo thư mục cha trước khi ghi file.\npath.parent.mkdir(parents=True, exist_ok=True)\n# TODO: lưu replay với ensure_ascii=False và indent=2.\npath.write_text(json.dumps(replay, ensure_ascii=False, indent=2), encoding=\"utf-8\")\n# TODO: tải lại và kiểm tra cả hai nhãn trước khi đọc turns.\nloaded = json.loads(path.read_text(encoding=\"utf-8\"))\nassert loaded.get(\"format\") == \"COURSE LOCAL FORMAT\"\nassert loaded.get(\"production_compatibility\") == \"NOT VUACOC PRODUCTION FORMAT\"\nprint(loaded[\"turns\"])\n"
+      }
+    ]
+  },
+  {
+    "id": "w11",
+    "num": "11",
+    "group": "Thực chiến và OOP",
+    "shortTitle": "Tuần 11",
+    "title": "Xử lý ngoại lệ và debug",
+    "desc": "Bắt lỗi đúng loại với try/except/else/finally và kiểm chứng đầu vào rõ ràng.",
+    "intro": "Không nuốt lỗi bằng except trống. Hãy bắt đúng ngoại lệ bạn dự đoán được và thông báo hữu ích.",
+    "dir": "week-11-exceptions",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · try/except",
+        "title": "Bài 01 · Bắt ValueError khi chuyển số",
+        "desc": "Chuyển đổi chuỗi raw_turn sang int và in thông báo dễ hiểu nếu dữ liệu sai.",
+        "note": "Thử đổi raw_turn = 'not-a-number' thành '12' để xem luồng thành công.",
+        "fallback": "Invalid turn value: 'not-a-number' is not an integer.",
+        "starter": "\"\"\"Exercise 01: expected bad input.\"\"\"\n\nraw_turn = \"not-a-number\"\ntry:\n    turn = int(raw_turn)\n    print(f\"Turn: {turn}\")\nexcept ValueError:\n    print(f\"Invalid turn value: {raw_turn!r} is not an integer.\")\n",
+        "solution": "\"\"\"Exercise 01: expected bad input.\"\"\"\n\nraw_turn = \"not-a-number\"\ntry:\n    turn = int(raw_turn)\n    print(f\"Turn: {turn}\")\nexcept ValueError:\n    print(f\"Invalid turn value: {raw_turn!r} is not an integer.\")\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · raise",
+        "title": "Bài 02 · Chủ động raise ValueError",
+        "desc": "Từ chối các hành động nằm ngoài tập hợp hợp lệ LOCAL_ACTIONS.",
+        "note": "Thử gọi validate_action('jump') để quan sát thông báo lỗi rõ ràng.",
+        "fallback": "wait",
+        "starter": "\"\"\"Exercise 02: defensive validation.\"\"\"\n\nLOCAL_ACTIONS = {\"left\", \"right\", \"wait\"}\n\n\ndef validate_action(action: str) -> str:\n    if action not in LOCAL_ACTIONS:\n        raise ValueError(f\"Invalid action {action!r}; expected one of {sorted(LOCAL_ACTIONS)}\")\n    return action\n\n\nprint(validate_action(\"wait\"))\n",
+        "solution": "\"\"\"Exercise 02: defensive validation.\"\"\"\n\nLOCAL_ACTIONS = {\"left\", \"right\", \"wait\"}\n\n\ndef validate_action(action: str) -> str:\n    if action not in LOCAL_ACTIONS:\n        raise ValueError(f\"Invalid action {action!r}; expected one of {sorted(LOCAL_ACTIONS)}\")\n    return action\n\n\nprint(validate_action(\"wait\"))\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · assert",
+        "title": "Bài 03 · Tái hiện và sửa lỗi logic",
+        "desc": "Sửa công thức tính khoảng cách để luôn không âm bằng abs() và giữ assert kiểm chứng.",
+        "note": "Thử gọi distance(4, 1) và distance(1, 4) — cả hai đều phải trả về 3.",
+        "fallback": "3",
+        "starter": "\"\"\"Exercise 03: reproduce and fix a defect.\"\"\"\n\n\ndef distance(position: int, goal: int) -> int:\n    result = abs(position - goal)\n    assert result >= 0, \"Distance must be non-negative\"\n    return result\n\n\nprint(distance(1, 4))\n",
+        "solution": "\"\"\"Exercise 03: reproduce and fix a defect.\"\"\"\n\n\ndef distance(position: int, goal: int) -> int:\n    result = abs(position - goal)\n    assert result >= 0, \"Distance must be non-negative\"\n    return result\n\n\nprint(distance(1, 4))\n"
+      },
+      {
+        "id": "ex04",
+        "tab": "Bài 04 · else/finally",
+        "title": "Bài 04 · Tách try, except, else, finally",
+        "desc": "Xác thực điểm từ 0–10 ở khối else và luôn ghi log sự kiện ở khối finally.",
+        "note": "Dù parse_score thành công hay thất bại, audit_log vẫn luôn được ghi thêm 1 dòng.",
+        "fallback": "8\nNone\n[\"parsed='8'\", \"parsed='eight'\"]",
+        "starter": "\"\"\"Exercise 04: separate success handling from guaranteed final work.\"\"\"\n\n\ndef parse_score(raw: str, audit_log: list[str]) -> int | None:\n    \"\"\"Parse a score from 0 to 10 and always append one audit event.\"\"\"\n    try:\n        score = int(raw)\n    except ValueError:\n        return None\n    else:\n        if 0 <= score <= 10:\n            return score\n        return None\n    finally:\n        audit_log.append(f\"parsed={raw!r}\")\n\n\nif __name__ == \"__main__\":\n    events: list[str] = []\n    print(parse_score(\"8\", events))\n    print(parse_score(\"eight\", events))\n    print(events)\n",
+        "solution": "\"\"\"Exercise 04: separate success handling from guaranteed final work.\"\"\"\n\n\ndef parse_score(raw: str, audit_log: list[str]) -> int | None:\n    \"\"\"Parse a score from 0 to 10 and always append one audit event.\"\"\"\n    try:\n        score = int(raw)\n    except ValueError:\n        return None\n    else:\n        if 0 <= score <= 10:\n            return score\n        return None\n    finally:\n        audit_log.append(f\"parsed={raw!r}\")\n\n\nif __name__ == \"__main__\":\n    events: list[str] = []\n    print(parse_score(\"8\", events))\n    print(parse_score(\"eight\", events))\n    print(events)\n"
+      }
+    ]
+  },
+  {
+    "id": "w12",
+    "num": "12",
+    "group": "Thực chiến và OOP",
+    "shortTitle": "Tuần 12",
+    "title": "Kiểm thử với pytest",
+    "desc": "Viết test cho trường hợp bình thường, trường hợp biên, dữ liệu sai và lỗi hồi quy.",
+    "intro": "Kiểm thử tự động giúp bạn yên tâm sửa code mà không sợ làm hỏng những phần đang chạy tốt.",
+    "dir": "week-12-testing-pytest",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · decision.py",
+        "title": "Bài 01 · Hàm mẫu cần kiểm thử",
+        "desc": "Quan sát hai hàm choose_action() và validate_turn() trước khi viết test.",
+        "note": "Hãy đọc kỹ điều kiện rẽ nhánh của validate_turn(turn) khi turn <= 0.",
+        "fallback": "choose_action(1, 4) -> 'right'\nchoose_action(3, 3) -> 'wait'\nvalidate_turn(1) -> 1",
+        "starter": "\"\"\"Hàm mẫu cần được sinh viên viết test, không sửa khi mới làm bài.\"\"\"\n\nLOCAL_ACTIONS = {\"left\", \"right\", \"wait\"}\n\n\ndef choose_action(position: int, goal: int) -> str:\n    \"\"\"Trả hành động đưa bot về đích; tại đích thì đứng yên.\"\"\"\n    if position == goal:\n        return \"wait\"\n    return \"right\" if position < goal else \"left\"\n\n\ndef validate_turn(turn: int) -> int:\n    \"\"\"Chỉ chấp nhận lượt chơi dương (bắt đầu từ 1).\"\"\"\n    if turn < 1:\n        raise ValueError(\"turn must be positive\")\n    return turn\n",
+        "solution": "\"\"\"Hàm mẫu cần được sinh viên viết test, không sửa khi mới làm bài.\"\"\"\n\nLOCAL_ACTIONS = {\"left\", \"right\", \"wait\"}\n\n\ndef choose_action(position: int, goal: int) -> str:\n    \"\"\"Trả hành động đưa bot về đích; tại đích thì đứng yên.\"\"\"\n    if position == goal:\n        return \"wait\"\n    return \"right\" if position < goal else \"left\"\n\n\ndef validate_turn(turn: int) -> int:\n    \"\"\"Chỉ chấp nhận lượt chơi dương (bắt đầu từ 1).\"\"\"\n    if turn < 1:\n        raise ValueError(\"turn must be positive\")\n    return turn\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Test cases",
+        "title": "Bài 02 · Viết 4 phép kiểm thử",
+        "desc": "Thay thế các dòng pytest.fail() bằng assert và pytest.raises(ValueError).",
+        "note": "Mỗi test nên theo cấu trúc 3 bước rõ ràng: Arrange → Act → Assert.",
+        "fallback": "4 passed in 0.02s",
+        "starter": "\"\"\"Bài tập Tuần 12 — Sinh viên tự viết bốn phép kiểm thử.\n\nCác phép kiểm tra ban đầu CỐ Ý FAIL để không tạo kết quả PASS giả.\nHãy thay mỗi pytest.fail(...) bằng câu lệnh tự viết.\n\"\"\"\n\nimport pytest\n\nfrom decision import choose_action, validate_turn\n\n\ndef test_normal_case() -> None:\n    # Arrange\n    position, goal = 1, 4\n    # Act\n    action = choose_action(position, goal)\n    # Assert\n    assert action == \"right\"\n\n\ndef test_edge_case_at_goal() -> None:\n    assert choose_action(3, 3) == \"wait\"\n\n\ndef test_invalid_turn() -> None:\n    with pytest.raises(ValueError):\n        validate_turn(0)\n\n\ndef test_regression_position_past_goal_moves_left() -> None:\n    assert choose_action(4, 1) == \"left\"\n",
+        "solution": "\"\"\"Bài tập Tuần 12 — Sinh viên tự viết bốn phép kiểm thử.\n\nCác phép kiểm tra ban đầu CỐ Ý FAIL để không tạo kết quả PASS giả.\nHãy thay mỗi pytest.fail(...) bằng câu lệnh tự viết.\n\"\"\"\n\nimport pytest\n\nfrom decision import choose_action, validate_turn\n\n\ndef test_normal_case() -> None:\n    # Arrange\n    position, goal = 1, 4\n    # Act\n    action = choose_action(position, goal)\n    # Assert\n    assert action == \"right\"\n\n\ndef test_edge_case_at_goal() -> None:\n    assert choose_action(3, 3) == \"wait\"\n\n\ndef test_invalid_turn() -> None:\n    with pytest.raises(ValueError):\n        validate_turn(0)\n\n\ndef test_regression_position_past_goal_moves_left() -> None:\n    assert choose_action(4, 1) == \"left\"\n"
+      }
+    ]
+  },
+  {
+    "id": "w13",
+    "num": "13",
+    "group": "Thực chiến và OOP",
+    "shortTitle": "Tuần 13",
+    "title": "Modules, CLI và API",
+    "desc": "Tổ chức code nhiều module, dùng argparse cho dòng lệnh và xử lý JSON response.",
+    "intro": "Chuyển từ một file script đơn lẻ sang cấu trúc chương trình có thể mở rộng và tái sử dụng.",
+    "dir": "week-13-modules-cli-api",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Modules",
+        "title": "Bài 01 · Import module và main guard",
+        "desc": "Import choose_action từ bot_course.core và bảo vệ lời gọi bằng if __name__ == '__main__'.",
+        "note": "Bài này import module nội bộ bot_course nên chạy đầy đủ nhất trong terminal cục bộ.",
+        "fallback": "Hành động: right",
+        "starter": "\"\"\"Bài 01 — tự hoàn thành import, main guard. Chạy với python -m.\"\"\"\n\nfrom bot_course.core import choose_action\n\n\ndef main() -> None:\n    \"\"\"Gọi choose_action(1, 4), in 'Hành động: right'.\"\"\"\n    action = choose_action(1, 4)\n    print(f\"Hành động: {action}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solution": "\"\"\"Bài 01 — tự hoàn thành import, main guard. Chạy với python -m.\"\"\"\n\nfrom bot_course.core import choose_action\n\n\ndef main() -> None:\n    \"\"\"Gọi choose_action(1, 4), in 'Hành động: right'.\"\"\"\n    action = choose_action(1, 4)\n    print(f\"Hành động: {action}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · CLI",
+        "title": "Bài 02 · Tham số dòng lệnh với argparse",
+        "desc": "Thêm tùy chọn --turn kiểu int bắt buộc và in số lượt nhận được.",
+        "note": "Trong terminal, thử chạy: python ex02_cli.py --turn 5.",
+        "fallback": "Số lượt: 5",
+        "starter": "\"\"\"Bài 02 — thêm argparse --turn và kiểm lỗi người dùng.\"\"\"\n\nimport argparse\n\n\ndef parser() -> argparse.ArgumentParser:\n    result = argparse.ArgumentParser(description=\"Bộ đếm lượt học\")\n    result.add_argument(\"--turn\", type=int, required=True, help=\"Số lượt hiện tại\")\n    return result\n\n\ndef main() -> None:\n    \"\"\"Parse và in ra số lượt.\"\"\"\n    args = parser().parse_args()\n    print(f\"Số lượt: {args.turn}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solution": "\"\"\"Bài 02 — thêm argparse --turn và kiểm lỗi người dùng.\"\"\"\n\nimport argparse\n\n\ndef parser() -> argparse.ArgumentParser:\n    result = argparse.ArgumentParser(description=\"Bộ đếm lượt học\")\n    result.add_argument(\"--turn\", type=int, required=True, help=\"Số lượt hiện tại\")\n    return result\n\n\ndef main() -> None:\n    \"\"\"Parse và in ra số lượt.\"\"\"\n    args = parser().parse_args()\n    print(f\"Số lượt: {args.turn}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · HTTP",
+        "title": "Bài 03 · Đọc phản hồi HTTP giả lập",
+        "desc": "Kiểm tra status 200 trả JSON hợp lệ và bắt ValueError khi gặp status 500.",
+        "note": "Tách phần gọi mạng ra khỏi hàm parse JSON giúp bạn viết unit test không cần internet.",
+        "fallback": "{'lesson': 13}\nLesson: 13\nLỗi HTTP được xử lý: HTTP status 500",
+        "starter": "\"\"\"Bài 03 — đọc HTTP response GIẢ, không gọi urlopen/network.\"\"\"\n\nfrom bot_course.http_foundation import parse_json_response\n\nFIXTURE = b'{\"lesson\": 13}'\n\n\ndef main() -> None:\n    \"\"\"Assert lesson==13 và xử lý status 500 bằng except ValueError.\"\"\"\n    data = parse_json_response(200, FIXTURE)\n    print(data)\n    print(\"Lesson:\", data[\"lesson\"])\n    assert data[\"lesson\"] == 13\n\n    try:\n        parse_json_response(500, b'{\"error\": \"server\"}')\n    except ValueError as exc:\n        print(f\"Lỗi HTTP được xử lý: {exc}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solution": "\"\"\"Bài 03 — đọc HTTP response GIẢ, không gọi urlopen/network.\"\"\"\n\nfrom bot_course.http_foundation import parse_json_response\n\nFIXTURE = b'{\"lesson\": 13}'\n\n\ndef main() -> None:\n    \"\"\"Assert lesson==13 và xử lý status 500 bằng except ValueError.\"\"\"\n    data = parse_json_response(200, FIXTURE)\n    print(data)\n    print(\"Lesson:\", data[\"lesson\"])\n    assert data[\"lesson\"] == 13\n\n    try:\n        parse_json_response(500, b'{\"error\": \"server\"}')\n    except ValueError as exc:\n        print(f\"Lỗi HTTP được xử lý: {exc}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      },
+      {
+        "id": "ex04",
+        "tab": "Bài 04 · Adapter",
+        "title": "Bài 04 · Kiểm tra input trước khi gọi Core",
+        "desc": "Dùng lớp adapter để từ chối giá trị bool không hợp lệ trước khi xử lý logic chính.",
+        "note": "Trong Python, isinstance(True, int) là True nên cần kiểm tra kiểu bool riêng.",
+        "fallback": "Action: left\nĐã từ chối input không hợp lệ: position must be int",
+        "starter": "\"\"\"Bài 04 — thực hành kiểm input trước khi gọi Bot Core.\"\"\"\n\nfrom bot_course.adapter import course_local_action\n\n\ndef main() -> None:\n    \"\"\"In hành động và thử trường hợp bị từ chối.\"\"\"\n    res = course_local_action({\"position\": 3, \"goal\": 1})\n    print(\"Action:\", res[\"action\"])\n    assert res[\"action\"] == \"left\"\n\n    try:\n        course_local_action({\"position\": True, \"goal\": 1})\n    except ValueError as exc:\n        print(f\"Đã từ chối input không hợp lệ: {exc}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "solution": "\"\"\"Bài 04 — thực hành kiểm input trước khi gọi Bot Core.\"\"\"\n\nfrom bot_course.adapter import course_local_action\n\n\ndef main() -> None:\n    \"\"\"In hành động và thử trường hợp bị từ chối.\"\"\"\n    res = course_local_action({\"position\": 3, \"goal\": 1})\n    print(\"Action:\", res[\"action\"])\n    assert res[\"action\"] == \"left\"\n\n    try:\n        course_local_action({\"position\": True, \"goal\": 1})\n    except ValueError as exc:\n        print(f\"Đã từ chối input không hợp lệ: {exc}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+      }
+    ]
+  },
+  {
+    "id": "w14",
+    "num": "14",
+    "group": "Thực chiến và OOP",
+    "shortTitle": "Tuần 14",
+    "title": "Lập trình hướng đối tượng",
+    "desc": "Thiết kế class rõ ràng, xác thực dữ liệu trong __init__, composition và kế thừa cơ bản.",
+    "intro": "Chỉ dùng class khi dữ liệu và hành vi thực sự gắn chặt với nhau giúp mô hình dễ hiểu hơn.",
+    "dir": "week-14-oop-essentials",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Class",
+        "title": "Bài 01 · Lớp Progress theo dõi tiến độ",
+        "desc": "Kiểm tra total > 0, completed nằm trong [0, total], tính phần trăm và viết __str__.",
+        "note": "Thử khởi tạo Progress(3, 4) rồi in str(p) để xem định dạng 'Progress: 3/4 (75%)'.",
+        "fallback": "Progress: 3/4 (75%)",
+        "starter": "\"\"\"Bài 1: tự hoàn thành class Progress.\n\nGợi ý: xem lý do kiểm tra total trong examples/01_class_object.py.\nChưa làm bài thì các phương thức cố ý báo NotImplementedError.\n\"\"\"\n\n\nclass Progress:\n    \"\"\"Quản lý completed/total và tính tỷ lệ phần trăm.\"\"\"\n\n    def __init__(self, completed: int, total: int) -> None:\n        if total <= 0:\n            raise ValueError(\"total must be > 0\")\n        if not (0 <= completed <= total):\n            raise ValueError(\"completed must be in [0, total]\")\n        self.completed = completed\n        self.total = total\n\n    def percentage(self) -> float:\n        return self.completed / self.total * 100\n\n    def __str__(self) -> str:\n        return f\"Progress: {self.completed}/{self.total} ({self.percentage():.0f}%)\"\n",
+        "solution": "\"\"\"Bài 1: tự hoàn thành class Progress.\n\nGợi ý: xem lý do kiểm tra total trong examples/01_class_object.py.\nChưa làm bài thì các phương thức cố ý báo NotImplementedError.\n\"\"\"\n\n\nclass Progress:\n    \"\"\"Quản lý completed/total và tính tỷ lệ phần trăm.\"\"\"\n\n    def __init__(self, completed: int, total: int) -> None:\n        if total <= 0:\n            raise ValueError(\"total must be > 0\")\n        if not (0 <= completed <= total):\n            raise ValueError(\"completed must be in [0, total]\")\n        self.completed = completed\n        self.total = total\n\n    def percentage(self) -> float:\n        return self.completed / self.total * 100\n\n    def __str__(self) -> str:\n        return f\"Progress: {self.completed}/{self.total} ({self.percentage():.0f}%)\"\n"
+      },
+      {
+        "id": "ex02",
+        "tab": "Bài 02 · Composition",
+        "title": "Bài 02 · Thay chiến lược Bot linh hoạt",
+        "desc": "Truyền hàm chiến lược vào Bot thay vì tạo quá nhiều lớp con kế thừa cứng nhắc.",
+        "note": "Composition giúp bạn đổi chiến thuật ngay lúc chạy mà không phải sửa lớp Bot.",
+        "fallback": "defensive -> wait\nbalanced -> right",
+        "starter": "\"\"\"Bài 2: thay chiến lược Bot bằng composition thay vì kế thừa.\"\"\"\n\n\nclass Bot:\n    def __init__(self, strategy) -> None:\n        self.strategy = strategy\n\n    def choose_action(self, state: dict[str, int]) -> str:\n        return self.strategy(state)\n\n\ndef defensive(state: dict[str, int]) -> str:\n    \"\"\"Đứng yên khi đối thủ ở cách tối đa 1 ô; nếu không thì hướng tới đích.\"\"\"\n    pos = state[\"position\"]\n    goal = state[\"goal\"]\n    opp = state.get(\"opponent_position\")\n    if opp is not None and abs(pos - opp) <= 1:\n        return \"wait\"\n    return balanced(state)\n\n\ndef balanced(state: dict[str, int]) -> str:\n    \"\"\"Đi về goal ở cả hai chiều; tại goal thì đứng yên.\"\"\"\n    pos = state[\"position\"]\n    goal = state[\"goal\"]\n    if pos == goal:\n        return \"wait\"\n    return \"right\" if pos < goal else \"left\"\n\n\ndef aggressive(state: dict[str, int]) -> str:\n    \"\"\"Trong mô hình 1 chiều cơ bản, vẫn đi về đích như balanced.\"\"\"\n    return balanced(state)\n",
+        "solution": "\"\"\"Bài 2: thay chiến lược Bot bằng composition thay vì kế thừa.\"\"\"\n\n\nclass Bot:\n    def __init__(self, strategy) -> None:\n        self.strategy = strategy\n\n    def choose_action(self, state: dict[str, int]) -> str:\n        return self.strategy(state)\n\n\ndef defensive(state: dict[str, int]) -> str:\n    \"\"\"Đứng yên khi đối thủ ở cách tối đa 1 ô; nếu không thì hướng tới đích.\"\"\"\n    pos = state[\"position\"]\n    goal = state[\"goal\"]\n    opp = state.get(\"opponent_position\")\n    if opp is not None and abs(pos - opp) <= 1:\n        return \"wait\"\n    return balanced(state)\n\n\ndef balanced(state: dict[str, int]) -> str:\n    \"\"\"Đi về goal ở cả hai chiều; tại goal thì đứng yên.\"\"\"\n    pos = state[\"position\"]\n    goal = state[\"goal\"]\n    if pos == goal:\n        return \"wait\"\n    return \"right\" if pos < goal else \"left\"\n\n\ndef aggressive(state: dict[str, int]) -> str:\n    \"\"\"Trong mô hình 1 chiều cơ bản, vẫn đi về đích như balanced.\"\"\"\n    return balanced(state)\n"
+      },
+      {
+        "id": "ex03",
+        "tab": "Bài 03 · Kế thừa",
+        "title": "Bài 03 · Animal và Dog",
+        "desc": "Minh họa quan hệ kế thừa đơn giản và tái sử dụng thuộc tính self.name.",
+        "note": "Hãy tự trả lời: vì sao Dog 'là một' Animal, và khi nào không nên lạm dụng kế thừa?",
+        "fallback": "Milo: woof",
+        "starter": "\"\"\"Bài 3: Animal và Dog minh họa quan hệ kế thừa đơn giản.\"\"\"\n\n\nclass Animal:\n    def __init__(self, name: str) -> None:\n        self.name = name\n\n\nclass Dog(Animal):\n    def speak(self) -> str:\n        return f\"{self.name}: woof\"\n\n\n# Câu hỏi tự luận: vì sao Dog 'là một' Animal?\n# Khi nào việc kế thừa là không cần thiết?\n",
+        "solution": "\"\"\"Bài 3: Animal và Dog minh họa quan hệ kế thừa đơn giản.\"\"\"\n\n\nclass Animal:\n    def __init__(self, name: str) -> None:\n        self.name = name\n\n\nclass Dog(Animal):\n    def speak(self) -> str:\n        return f\"{self.name}: woof\"\n\n\n# Câu hỏi tự luận: vì sao Dog 'là một' Animal?\n# Khi nào việc kế thừa là không cần thiết?\n"
+      },
+      {
+        "id": "ex04",
+        "tab": "Bài 04 · DienThoai",
+        "title": "Bài 04 · Lớp DienThoai và xác thực",
+        "desc": "Kiểm tra chuỗi rỗng, dung lượng pin dương, giá bán không âm và tạo 2 đối tượng.",
+        "note": "Thử tạo một điện thoại có dung lượng pin = 0 để xem ValueError được kích hoạt.",
+        "fallback": "Mã: DT01 | Tên: iPhone 15 | Hãng: Apple | Pin: 3349mAh | Giá: 22,000,000 VNĐ\nMã: DT02 | Tên: Galaxy S24 | Hãng: Samsung | Pin: 4000mAh | Giá: 19,000,000 VNĐ",
+        "starter": "\"\"\"Bài 4: tạo lớp DienThoai, hai đối tượng và hiển thị thông tin.\n\nKhông thay thế NotImplementedError bằng pass: bài chưa hoàn thành phải\nđược báo lỗi khi chạy kiểm thử.\n\"\"\"\n\n\nclass DienThoai:\n    def __init__(\n        self,\n        ma_may: str,\n        ten_may: str,\n        hang_san_xuat: str,\n        dung_luong_pin: int,\n        gia_ban: int,\n    ) -> None:\n        if not ma_may.strip() or not ten_may.strip() or not hang_san_xuat.strip():\n            raise ValueError(\"Mã máy, tên máy và hãng sản xuất không được rỗng.\")\n        if dung_luong_pin <= 0:\n            raise ValueError(\"Dung lượng pin phải > 0.\")\n        if gia_ban < 0:\n            raise ValueError(\"Giá bán phải >= 0.\")\n        self.ma_may = ma_may\n        self.ten_may = ten_may\n        self.hang_san_xuat = hang_san_xuat\n        self.dung_luong_pin = dung_luong_pin\n        self.gia_ban = gia_ban\n\n    def thongtindienthoai(self) -> str:\n        return (\n            f\"Mã: {self.ma_may} | Tên: {self.ten_may} | \"\n            f\"Hãng: {self.hang_san_xuat} | Pin: {self.dung_luong_pin}mAh | \"\n            f\"Giá: {self.gia_ban:,} VNĐ\"\n        )\n\n\nif __name__ == \"__main__\":\n    dt01 = DienThoai(\"DT01\", \"iPhone 15\", \"Apple\", 3349, 22_000_000)\n    dt02 = DienThoai(\"DT02\", \"Galaxy S24\", \"Samsung\", 4000, 19_000_000)\n    print(dt01.thongtindienthoai())\n    print(dt02.thongtindienthoai())\n",
+        "solution": "\"\"\"Bài 4: tạo lớp DienThoai, hai đối tượng và hiển thị thông tin.\n\nKhông thay thế NotImplementedError bằng pass: bài chưa hoàn thành phải\nđược báo lỗi khi chạy kiểm thử.\n\"\"\"\n\n\nclass DienThoai:\n    def __init__(\n        self,\n        ma_may: str,\n        ten_may: str,\n        hang_san_xuat: str,\n        dung_luong_pin: int,\n        gia_ban: int,\n    ) -> None:\n        if not ma_may.strip() or not ten_may.strip() or not hang_san_xuat.strip():\n            raise ValueError(\"Mã máy, tên máy và hãng sản xuất không được rỗng.\")\n        if dung_luong_pin <= 0:\n            raise ValueError(\"Dung lượng pin phải > 0.\")\n        if gia_ban < 0:\n            raise ValueError(\"Giá bán phải >= 0.\")\n        self.ma_may = ma_may\n        self.ten_may = ten_may\n        self.hang_san_xuat = hang_san_xuat\n        self.dung_luong_pin = dung_luong_pin\n        self.gia_ban = gia_ban\n\n    def thongtindienthoai(self) -> str:\n        return (\n            f\"Mã: {self.ma_may} | Tên: {self.ten_may} | \"\n            f\"Hãng: {self.hang_san_xuat} | Pin: {self.dung_luong_pin}mAh | \"\n            f\"Giá: {self.gia_ban:,} VNĐ\"\n        )\n\n\nif __name__ == \"__main__\":\n    dt01 = DienThoai(\"DT01\", \"iPhone 15\", \"Apple\", 3349, 22_000_000)\n    dt02 = DienThoai(\"DT02\", \"Galaxy S24\", \"Samsung\", 4000, 19_000_000)\n    print(dt01.thongtindienthoai())\n    print(dt02.thongtindienthoai())\n"
+      }
+    ]
+  },
+  {
+    "id": "w15",
+    "num": "15",
+    "group": "Thực chiến và OOP",
+    "shortTitle": "Tuần 15",
+    "title": "Đồ án cuối kỳ",
+    "desc": "Hoàn thiện dự án capstone có mã nguồn sạch, kiểm thử, README và minh chứng chạy được.",
+    "intro": "Tuần cuối cùng để bạn gói gọn mọi kiến thức của 14 tuần trước thành một sản phẩm nhỏ hoàn chỉnh.",
+    "dir": "week-15-capstone-project",
+    "exercises": [
+      {
+        "id": "ex01",
+        "tab": "Bài 01 · Checklist",
+        "title": "Bài 01 · Tự kiểm tra nghiệm thu Capstone",
+        "desc": "In bảng trạng thái các hạng mục cần hoàn thành trước khi nộp và bảo vệ dự án.",
+        "starter": "# Tự kiểm tra checklist hoàn thiện đồ án cuối kỳ\nchecklist = [\n    (\"README mô tả cách cài đặt và chạy\", True),\n    (\"Tách module rõ ràng, có type hints\", True),\n    (\"Có test pytest cho trường hợp thường và biên\", True),\n    (\"Xử lý ngoại lệ và input không hợp lệ\", False),\n    (\"Bằng chứng chạy thử và kịch bản demo\", False),\n]\n\ndone = sum(1 for _, ok in checklist if ok)\nprint(f\"Tiến độ capstone: {done}/{len(checklist)} hạng mục\")\nfor name, ok in checklist:\n    mark = \"x\" if ok else \" \"\n    print(f\"[{mark}] {name}\")\n",
+        "solution": "# Tự kiểm tra checklist hoàn thiện đồ án cuối kỳ\nchecklist = [\n    (\"README mô tả cách cài đặt và chạy\", True),\n    (\"Tách module rõ ràng, có type hints\", True),\n    (\"Có test pytest cho trường hợp thường và biên\", True),\n    (\"Xử lý ngoại lệ và input không hợp lệ\", True),\n    (\"Bằng chứng chạy thử và kịch bản demo\", True),\n]\n\ndone = sum(1 for _, ok in checklist if ok)\nprint(f\"Tiến độ capstone: {done}/{len(checklist)} hạng mục\")\nfor name, ok in checklist:\n    mark = \"x\" if ok else \" \"\n    print(f\"[{mark}] {name}\")\n",
+        "note": "Thử đánh dấu True cho tất cả các mục khi bạn đã kiểm chứng xong sản phẩm của mình.",
+        "fallback": "Tiến độ capstone: 3/5 hạng mục\n[x] README mô tả cách cài đặt và chạy\n[x] Tách module rõ ràng, có type hints\n[x] Có test pytest cho trường hợp thường và biên\n[ ] Xử lý ngoại lệ và input không hợp lệ\n[ ] Bằng chứng chạy thử và kịch bản demo"
+      }
+    ]
+  }
+];
+
+    const GROUPS = ["Nền tảng", "Cấu trúc và hàm", "Thực chiến và OOP"];
+    const STORAGE_KEY = "python_journey_notebook_v1";
+
+    // ===== TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE =====
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { weekId: "w02", tabId: "guide", code: {}, done: {}, userName: "", welcomed: false };
+    }
+
+    const state = loadState();
+    if (!WEEKS.some((w) => w.id === state.weekId)) state.weekId = "w02";
+    if (!state.code || typeof state.code !== "object") state.code = {};
+    if (!state.done || typeof state.done !== "object") state.done = {};
+    if (typeof state.userName !== "string") state.userName = "";
+    if (typeof state.welcomed !== "boolean") state.welcomed = Boolean(state.userName);
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    // ===== THỰC THI PYTHON (PYODIDE + FALLBACK NHANH) =====
+    let pyodideInstance = null;
+    let pyodidePromise = null;
+    let engineMode = "Chưa nạp Pyodide";
+
+    function loadPyodideEngine() {
+      if (pyodideInstance) return Promise.resolve(pyodideInstance);
+      if (pyodidePromise) return pyodidePromise;
+
+      pyodidePromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+        script.async = true;
+        script.onload = async () => {
+          try {
+            const py = await window.loadPyodide({
+              indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/",
+            });
+            pyodideInstance = py;
+            engineMode = "Python 3 (Pyodide)";
+            updateEngineBadge();
+            resolve(py);
+          } catch (err) {
+            engineMode = "Chế độ mẫu (offline)";
+            updateEngineBadge();
+            reject(err);
+          }
+        };
+        script.onerror = () => {
+          engineMode = "Chế độ mẫu (offline)";
+          updateEngineBadge();
+          reject(new Error("Pyodide unavailable"));
+        };
+        document.head.appendChild(script);
+      });
+
+      return pyodidePromise;
+    }
+
+    function updateEngineBadge() {
+      const el = document.getElementById("engineNote");
+      if (el) el.textContent = engineMode;
+    }
+
+    async function executePython(code, fallbackOutput) {
+      try {
+        const py = await loadPyodideEngine();
+        py.globals.set("__user_code", code);
+        const runner = `
+import io, sys, traceback, builtins
+_out = io.StringIO()
+_old_stdout = sys.stdout
+sys.stdout = _out
+_error = None
+try:
+    exec(__user_code, {"__name__": "__main__"})
+except Exception:
+    _error = traceback.format_exc()
+finally:
+    sys.stdout = _old_stdout
+(_out.getvalue(), _error)
+`;
+        const result = await py.runPythonAsync(runner);
+        const [stdout, errorText] = result.toJs();
+        result.destroy();
+        if (errorText) {
+          return { text: errorText.trimEnd(), isError: true, engine: "Python 3 (Pyodide)" };
+        }
+        return {
+          text: stdout.trimEnd() || "(Chương trình chạy xong, không có kết quả in ra.)",
+          isError: false,
+          engine: "Python 3 (Pyodide)",
+        };
+      } catch (_) {
+        // Fallback nếu offline hoặc CSP chặn CDN Pyodide
+        return {
+          text: fallbackOutput + "\n\n[Chế độ xem mẫu: không kết nối được Pyodide]",
+          isError: false,
+          engine: "Chế độ mẫu (offline)",
+        };
+      }
+    }
+
+    // ===== HÀM TIỆN ÍCH =====
+    const navGroupsEl = document.getElementById("navGroups");
+    const searchInputEl = document.getElementById("searchInput");
+    const breadcrumbEl = document.getElementById("breadcrumb");
+    const weekPillsEl = document.getElementById("weekPills");
+    const weekTitleEl = document.getElementById("weekTitle");
+    const weekDescEl = document.getElementById("weekDesc");
+    const progressTextEl = document.getElementById("progressText");
+    const progressBarEl = document.getElementById("progressBar");
+    const progressFillEl = document.getElementById("progressFill");
+    const tabRowEl = document.getElementById("tabRow");
+    const tabPanelEl = document.getElementById("tabPanel");
+
+    function getCurrentWeek() {
+      return WEEKS.find((w) => w.id === state.weekId) || WEEKS[0];
+    }
+
+    function exerciseKey(weekId, exId) {
+      return `${weekId}_${exId}`;
+    }
+
+    function getTotalExercises() {
+      return WEEKS.reduce((sum, w) => sum + w.exercises.length, 0);
+    }
+
+    function getDoneCount() {
+      return WEEKS.reduce(
+        (sum, w) =>
+          sum + w.exercises.filter((ex) => state.done[exerciseKey(w.id, ex.id)]).length,
+        0
+      );
+    }
+
+    // ===== RENDER GIAO DIỆN =====
+    function renderSidebar() {
+      const q = searchInputEl.value.trim().toLowerCase();
+      navGroupsEl.innerHTML = "";
+      let matchedAny = false;
+
+      GROUPS.forEach((groupName) => {
+        const items = WEEKS.filter((w) => {
+          if (w.group !== groupName) return false;
+          if (!q) return true;
+          return (
+            w.shortTitle.toLowerCase().includes(q) ||
+            w.title.toLowerCase().includes(q) ||
+            w.num.includes(q)
+          );
+        });
+        if (items.length === 0) return;
+        matchedAny = true;
+
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "nav-group";
+
+        const label = document.createElement("p");
+        label.className = "nav-group-label";
+        label.textContent = groupName;
+        groupDiv.appendChild(label);
+
+        const list = document.createElement("ul");
+        list.className = "nav-list";
+
+        items.forEach((w) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nav-item" + (w.id === state.weekId ? " is-active" : "");
+          btn.innerHTML = `<span class="nav-num">${w.num}</span><span class="nav-name">${w.shortTitle} · ${w.title}</span>`;
+          btn.addEventListener("click", () => selectWeek(w.id));
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+
+        groupDiv.appendChild(list);
+        navGroupsEl.appendChild(groupDiv);
+      });
+
+      if (!matchedAny) {
+        const empty = document.createElement("p");
+        empty.className = "nav-empty";
+        empty.textContent = "Không tìm thấy tuần phù hợp.";
+        navGroupsEl.appendChild(empty);
+      }
+    }
+
+    function renderTopbar(week) {
+      breadcrumbEl.innerHTML = `Python Journey / <strong>${week.shortTitle}</strong>`;
+
+      // Hiện 3 nút tuần lân cận để chuyển nhanh gọn gàng
+      const idx = WEEKS.findIndex((w) => w.id === week.id);
+      let start = Math.max(0, idx - 1);
+      if (start + 3 > WEEKS.length) start = Math.max(0, WEEKS.length - 3);
+      const quickWeeks = WEEKS.slice(start, start + 3);
+
+      weekPillsEl.innerHTML = "";
+      quickWeeks.forEach((w) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-btn" + (w.id === week.id ? " is-active" : "");
+        btn.textContent = w.shortTitle;
+        btn.addEventListener("click", () => selectWeek(w.id));
+        weekPillsEl.appendChild(btn);
+      });
+    }
+
+    function renderProgress() {
+      const done = getDoneCount();
+      const total = getTotalExercises();
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      progressTextEl.textContent = `Đã xong ${done} trên ${total} bài`;
+      progressFillEl.style.width = `${pct}%`;
+      progressBarEl.setAttribute("aria-valuenow", String(pct));
+    }
+
+    function renderTabs(week) {
+      tabRowEl.innerHTML = "";
+      const validIds = ["guide", ...week.exercises.map((e) => e.id)];
+      if (!validIds.includes(state.tabId)) state.tabId = "guide";
+
+      const tabs = [
+        { id: "guide", label: "Hướng dẫn" },
+        ...week.exercises.map((ex) => ({ id: ex.id, label: ex.tab })),
+      ];
+
+      tabs.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.className = "tab-btn" + (t.id === state.tabId ? " is-active" : "");
+        btn.setAttribute("aria-selected", String(t.id === state.tabId));
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => {
+          state.tabId = t.id;
+          saveState();
+          renderTabs(week);
+          renderPanel(week);
+        });
+        tabRowEl.appendChild(btn);
+      });
+    }
+
+    function replayAnimation(el) {
+      el.classList.remove("animate-panel");
+      void el.offsetWidth;
+      el.classList.add("animate-panel");
+    }
+
+    function renderPanel(week) {
+      tabPanelEl.innerHTML = "";
+      replayAnimation(tabPanelEl);
+
+      if (state.tabId === "guide") {
+        const heading = document.createElement("h2");
+        heading.className = "step-title";
+        heading.textContent = "Trước khi bắt đầu";
+
+        const desc = document.createElement("p");
+        desc.className = "step-desc";
+        desc.textContent = week.intro;
+
+        const cards = document.createElement("div");
+        cards.className = "guide-cards";
+        cards.innerHTML = `
+          <div class="guide-card">
+            <h3>Đọc đề bài trong phần chú thích</h3>
+            <p>Các dòng có TODO cho biết bạn cần làm gì trong từng bài.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Viết code vào ô bên trái</h3>
+            <p>Thử thay đổi giá trị hoặc bấm Nạp mẫu để xem lời giải tham khảo.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Bấm Chạy để xem kết quả</h3>
+            <p>Kết quả hiện ở khung bên phải. Có thể dùng <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.</p>
+          </div>
+        `;
+
+        tabPanelEl.append(heading, desc, cards);
+        return;
+      }
+
+      const ex = week.exercises.find((e) => e.id === state.tabId) || week.exercises[0];
+      const key = exerciseKey(week.id, ex.id);
+      const isDone = Boolean(state.done[key]);
+      const currentCode = state.code[key] !== undefined ? state.code[key] : ex.starter;
+
+      const heading = document.createElement("h2");
+      heading.className = "step-title";
+      heading.textContent = ex.title;
+
+      const desc = document.createElement("p");
+      desc.className = "step-desc";
+      desc.textContent = ex.desc;
+
+      const grid = document.createElement("div");
+      grid.className = "workspace-grid";
+
+      // Ô soạn code bên trái
+      const editorPane = document.createElement("div");
+      editorPane.className = "pane pane-editor";
+      editorPane.innerHTML = `
+        <div class="pane-header">
+          <span class="pane-label">${week.id}_${ex.id}.py</span>
+          <span class="status-tag ${isDone ? "is-done" : ""}" id="statusTag">${isDone ? "Đã chạy" : "Chưa chạy"}</span>
+        </div>
+        <textarea class="code-textarea" id="codeInput" spellcheck="false" aria-label="Ô soạn code Python"></textarea>
+        <div class="pane-footer">
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="runBtn">Chạy</button>
+            <button type="button" class="btn btn-ghost-dark" id="resetBtn">Đặt lại</button>
+            <button type="button" class="btn btn-ghost-dark" id="sampleBtn">Nạp mẫu</button>
+          </div>
+          <span class="shortcut-hint">Ctrl + Enter để chạy</span>
+        </div>
+      `;
+
+      // Khung kết quả bên phải
+      const outputPane = document.createElement("div");
+      outputPane.className = "pane pane-output";
+      outputPane.innerHTML = `
+        <div class="pane-header">
+          <span class="pane-label">Kết quả</span>
+          <span class="engine-note" id="engineNote">${engineMode}</span>
+        </div>
+        <pre class="output-body is-placeholder" id="outputBody">Bấm "Chạy" hoặc nhấn Ctrl + Enter để xem kết quả.</pre>
+      `;
+
+      grid.append(editorPane, outputPane);
+
+      // Ghi chú gợi ý thử nghiệm dưới cùng
+      const note = document.createElement("div");
+      note.className = "note-box";
+      note.innerHTML = `<strong>Gợi ý thử nghiệm:</strong> ${ex.note}`;
+
+      tabPanelEl.append(heading, desc, grid, note);
+
+      const codeInput = document.getElementById("codeInput");
+      const outputBody = document.getElementById("outputBody");
+      const statusTag = document.getElementById("statusTag");
+      const runBtn = document.getElementById("runBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const sampleBtn = document.getElementById("sampleBtn");
+
+      codeInput.value = currentCode;
+
+      codeInput.addEventListener("input", () => {
+        state.code[key] = codeInput.value;
+        saveState();
+      });
+
+      async function handleRun() {
+        runBtn.disabled = true;
+        outputBody.className = "output-body is-placeholder";
+        outputBody.textContent = "Đang chạy code...";
+
+        const res = await executePython(codeInput.value, ex.fallback);
+
+        outputBody.className = "output-body" + (res.isError ? " is-error" : "");
+        outputBody.textContent = res.text;
+        replayAnimation(outputBody);
+
+        const engineEl = document.getElementById("engineNote");
+        if (engineEl) engineEl.textContent = res.engine;
+
+        state.done[key] = true;
+        state.code[key] = codeInput.value;
+        saveState();
+
+        statusTag.textContent = "Đã chạy";
+        statusTag.classList.add("is-done");
+        renderProgress();
+        runBtn.disabled = false;
+      }
+
+      codeInput.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          handleRun();
+        }
+      });
+
+      runBtn.addEventListener("click", handleRun);
+
+      resetBtn.addEventListener("click", () => {
+        codeInput.value = ex.starter;
+        delete state.code[key];
+        saveState();
+        outputBody.className = "output-body is-placeholder";
+        outputBody.textContent = 'Bấm "Chạy" hoặc nhấn Ctrl + Enter để xem kết quả.';
+      });
+
+      sampleBtn.addEventListener("click", () => {
+        codeInput.value = ex.solution;
+        state.code[key] = ex.solution;
+        saveState();
+        outputBody.className = "output-body is-placeholder";
+        outputBody.textContent = 'Đã nạp lời giải mẫu. Bấm "Chạy" để xem kết quả.';
+      });
+    }
+
+    function selectWeek(weekId) {
+      state.weekId = weekId;
+      state.tabId = "guide";
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      const week = getCurrentWeek();
+      weekTitleEl.textContent = week.title;
+      weekDescEl.textContent = week.desc;
+      renderSidebar();
+      renderTopbar(week);
+      renderProgress();
+      renderTabs(week);
+      renderPanel(week);
+    }
+
+    // ===== HỘP THOẠI CHÀO MỪNG & LƯU TÊN =====
+    const welcomeOverlayEl = document.getElementById("welcomeOverlay");
+    const welcomeCardEl = welcomeOverlayEl.querySelector(".welcome-card");
+    const welcomeFormEl = document.getElementById("welcomeForm");
+    const welcomeNameInputEl = document.getElementById("welcomeNameInput");
+    const welcomeSkipBtnEl = document.getElementById("welcomeSkipBtn");
+    const welcomeErrorEl = document.getElementById("welcomeError");
+    const welcomeSecretEl = document.getElementById("welcomeSecret");
+    const welcomeSecretBtnEl = document.getElementById("welcomeSecretBtn");
+    const userGreetingEl = document.getElementById("userGreeting");
+    const greetingTextEl = document.getElementById("greetingText");
+    const editNameBtnEl = document.getElementById("editNameBtn");
+
+    let tjAttempts = 0;
+    const TJ_MESSAGES = [
+      "Tên này không hợp lệ rồi. Vui lòng nhập lại tên khác!",
+      "Vẫn sai tên nhé! Thử nhập một tên khác xem nào.",
+      "Lần 3 vẫn chưa đúng đâu… chắc chắn là bạn vẫn muốn nhập 'Tj' à?",
+    ];
+
+    function renderGreeting() {
+      if (state.userName) {
+        const suffix = state.userName.toLowerCase() === "tj" && state.tjUnlocked ? " ★" : "";
+        greetingTextEl.innerHTML = `Chào, <strong></strong>`;
+        greetingTextEl.querySelector("strong").textContent = state.userName + suffix;
+        userGreetingEl.hidden = false;
+      } else {
+        userGreetingEl.hidden = true;
+      }
+    }
+
+    function openWelcome() {
+      tjAttempts = 0;
+      welcomeErrorEl.hidden = true;
+      welcomeErrorEl.textContent = "";
+      welcomeFormEl.hidden = false;
+      welcomeSecretEl.hidden = true;
+      welcomeNameInputEl.value = state.userName || "";
+      welcomeOverlayEl.classList.remove("is-hidden", "is-closing");
+      setTimeout(() => welcomeNameInputEl.focus(), 80);
+    }
+
+    function closeWelcome() {
+      welcomeOverlayEl.classList.add("is-closing");
+      setTimeout(() => {
+        welcomeOverlayEl.classList.add("is-hidden");
+        welcomeOverlayEl.classList.remove("is-closing");
+      }, 240);
+    }
+
+    function shakeWelcomeCard() {
+      welcomeCardEl.classList.remove("is-shaking");
+      void welcomeCardEl.offsetWidth;
+      welcomeCardEl.classList.add("is-shaking");
+    }
+
+    welcomeFormEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const rawName = welcomeNameInputEl.value.trim();
+      const normalized = rawName.toLowerCase();
+
+      if (normalized === "ts") {
+        welcomeErrorEl.textContent = "Thầy đã quá master để vào đây rồi";
+        welcomeErrorEl.hidden = false;
+        shakeWelcomeCard();
+        welcomeNameInputEl.select();
+        return;
+      }
+
+      if (normalized === "duyên") {
+        welcomeErrorEl.textContent = "hmm?";
+        welcomeErrorEl.hidden = false;
+        shakeWelcomeCard();
+        welcomeNameInputEl.select();
+        return;
+      }
+
+      if (normalized === "tj") {
+        tjAttempts += 1;
+        if (tjAttempts < 4) {
+          welcomeErrorEl.textContent = TJ_MESSAGES[tjAttempts - 1];
+          welcomeErrorEl.hidden = false;
+          shakeWelcomeCard();
+          welcomeNameInputEl.select();
+          return;
+        }
+        // Lần thứ 4: mở khóa easter egg Tj
+        welcomeErrorEl.hidden = true;
+        welcomeFormEl.hidden = true;
+        welcomeSecretEl.hidden = false;
+        state.userName = rawName;
+        state.tjUnlocked = true;
+        state.welcomed = true;
+        saveState();
+        renderGreeting();
+        return;
+      }
+
+      welcomeErrorEl.hidden = true;
+      state.userName = rawName;
+      state.tjUnlocked = false;
+      state.welcomed = true;
+      saveState();
+      renderGreeting();
+      closeWelcome();
+    });
+
+    welcomeSecretBtnEl.addEventListener("click", closeWelcome);
+
+    welcomeSkipBtnEl.addEventListener("click", () => {
+      state.welcomed = true;
+      saveState();
+      renderGreeting();
+      closeWelcome();
+    });
+
+    editNameBtnEl.addEventListener("click", openWelcome);
+
+    searchInputEl.addEventListener("input", renderSidebar);
+
+    renderAll();
+    renderGreeting();
+    if (!state.welcomed) {
+      openWelcome();
+    }
+  </script>
+</body>
+</html>
